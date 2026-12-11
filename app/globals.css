@@ -2290,6 +2290,31 @@ body:has(.act-buying) .footer-band::before {
   display: none;
 }
 
+/* A booked call (2026-12-10): CallBooked marks its panel and takes the place
+   of the call's details, beside Cal's own confirmation. */
+.intent-panel[data-booked] .panel-details {
+  display: none;
+}
+
+/* "Need an invoice instead?" under the audit's pay button: a native
+   disclosure, so the form opens with no script. The chevron turns to point
+   down while it is open. */
+.invoice > summary {
+  list-style: none;
+}
+
+.invoice > summary::-webkit-details-marker {
+  display: none;
+}
+
+.invoice-chevron {
+  transition: rotate 150ms;
+}
+
+.invoice[open] .invoice-chevron {
+  rotate: 90deg;
+}
+
 /* ---- The FAQ accordion (FaqSection `accordion`) --------------------------
    Native <details>, so it opens and closes with no script. The marker is
    replaced by the plus, which turns to a cross when the item is open.

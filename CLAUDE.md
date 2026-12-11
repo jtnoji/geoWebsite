@@ -3,10 +3,12 @@
 Marketing website for the GEO measurement service (Sable). Goal: get visitors
 to **pay for the Full AI Visibility Audit or book a call** (conversion
 redesign, 2026-11-29, Josh). Both buttons read their destinations from
-`AUDIT_HREF` / `CALL_HREF` in `lib/site.ts`. "Get your audit" falls back to
-/contact until a Stripe Payment Link exists. "Book a call" always lands on
-/contact, where the call is booked in an embedded Cal.com calendar once
-`CAL_LINK` is set (2026-12-04) and requested by form until then. `/free-check` (feeds the teaser
+`AUDIT_HREF` / `CALL_HREF` in `lib/site.ts`, and both always land on
+/contact (2026-12-10, website-plan §6 "Pay and book flows"). "Get your audit"
+opens the audit's order summary, whose pay button is the Stripe Payment Link
+(`AUDIT_CHECKOUT_URL`; the invoice form until it exists), and Stripe returns
+the buyer to `/paid`. "Book a call" opens Cal.com's embedded calendar once
+`CAL_LINK` is set (2026-12-04), a request form until then. `/free-check` (feeds the teaser
 pipeline in `geoPromptRunner`) is now the quiet fallback, not the primary CTA.
 Founders: Abhi (technical), Josh (sales/clients).
 
@@ -109,7 +111,7 @@ that fails its own audit.
 HeroReport, AnswerDemo, FindingsTour, RunPanel, AnswerField, RunStrip, StepNotes,
 FounderCards, Icon, Eyebrow, StatTile, FindingsPanel, StageTabs,
 HonestyBlock, FaqSection, ReportTour, ReportSections, ReportPages, FreeCheckForm,
-ContactForm, CalEmbed, and the render-nothing islands BarFill, StageAutoplay,
+ContactForm, AuditOrder, CalEmbed, CallBooked, and the render-nothing islands BarFill, StageAutoplay,
 AccordionClose and ContactIntent)
 · `lib/`
 (`site.ts` brand/NAP/pricing constants, `home.ts` home copy, `offers.ts`
@@ -127,7 +129,7 @@ visual.spec.ts, security.spec.ts, motion.spec.ts) · `public/`.
   JavaScript disabled.
 - **`'use client'` is allowed only for interactivity islands** (FreeCheckForm
   and ContactForm submit state, mobile nav toggle, CalEmbed's calendar loader,
-  ContactIntent's hash-to-tab). Content-bearing components are server
+  ContactIntent's hash-to-tab, CallBooked's booked state). Content-bearing components are server
   components, always. If a component renders copy, headings, or schema, it
   cannot be a client component.
 - **`lib/site.ts` is the single source of truth** for brand name, domain, NAP,
@@ -163,8 +165,10 @@ visual.spec.ts, security.spec.ts, motion.spec.ts) · `public/`.
   numbers anywhere on the site.
 - **The conversion buttons are links, never islands.** "Get your audit" and
   "Book a call" (`ActionPair`, the header pair) are plain navigations to
-  `AUDIT_HREF` / `CALL_HREF`, so the buttons work with JavaScript off: a Stripe
-  Payment Link is a navigation, not a fetch. **The call's calendar is embedded
+  `AUDIT_HREF` / `CALL_HREF`, so the buttons work with JavaScript off. The
+  audit's pay button on the order summary is a plain link too: a Stripe
+  Payment Link is a navigation, not a fetch (ContactIntent only adds a `?src=`
+  code to it as `client_reference_id`). **The call's calendar is embedded
   on /contact** (2026-12-04, Josh: "an embedded booking link may be better"):
   `CalEmbed` loads Cal.com's inline booker for `CAL_LINK`, themed to the night
   and set into the page with no box. It is the one third-party script on the
@@ -1035,8 +1039,18 @@ fields on the page as soft fills, `FIELD_ON_PAGE_CLASS`), `CalEmbed` (the
 call's Cal.com calendar while `CAL_LINK` is set; the call's form until then)
 and `ContactIntent` (behavior only: checks the tab `#call`, `#audit` or
 `#question` asks for, after hydration and on same-page link clicks, since Next
-moves the hash with pushState). The heel-shaped choice tiles and the card of
-2026-11-30 went with it (Josh: "It looks terrible and weird"). Home copy lives in
+moves the hash with pushState; also copies `?src=` onto the pay link). The
+heel-shaped choice tiles and the card of 2026-11-30 went with it (Josh: "It
+looks terrible and weird"). Round 3 (2026-12-10, website-plan §6 "Pay and book
+flows"): `AuditOrder` (the audit's order summary: the home's price-card list,
+the total, "Pay $1,197 by card" beside "Talk to us first", the invoice form
+in a native disclosure; the form open until a checkout exists) and
+`CallBooked` (after Cal.com confirms a booking, the call's details give way
+to "You're booked" and what to do before the call; it renders only then, so
+the raw HTML never says "You're booked"). `/paid` is where Stripe returns a
+buyer: noindex, nofollow, out of the sitemap, and it claims nothing about an
+order. lib/contact.ts is imported by islands, so it never imports
+lib/home.ts; the server pieces read PRICE and STEPS themselves. Home copy lives in
 `lib/home.ts`, tier copy in `lib/offers.ts` and the contact choices in
 `lib/contact.ts`, never in the page.
 

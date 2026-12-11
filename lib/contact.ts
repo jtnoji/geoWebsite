@@ -1,8 +1,8 @@
 import type { IconName } from "@/components/Icon";
 import { LEAD_LIMITS } from "./leads";
 import {
-  AUDIT_CHECKOUT_URL,
   AUDIT_TITLE,
+  AUDIT_TURNAROUND,
   CAL_LINK,
   CALL_LENGTH,
   CALL_MINUTES,
@@ -26,10 +26,18 @@ import {
  * the /how-it-works console does, so each choice's copy ships without
  * JavaScript. Only sending a form and the calendar need it.
  *
+ * Since 2026-12-10 (round 3, website-plan §6 "Pay and book flows") the audit's
+ * panel is an order summary with a pay button (AuditOrder), a booked call
+ * turns the call's panel into what to do before it (CallBooked), and Stripe
+ * returns a buyer to /paid (PAID).
+ *
+ * This file is imported by client islands, so it never imports lib/home.ts:
+ * that would pull the sample data into the bundle. The server pieces read the
+ * home's approved copy (PRICE, STEPS) themselves.
+ *
  * NEW COPY for Josh's sign-off (CLAUDE.md copy rule): the facts beside each
- * choice, the call's video line and the steps' new wording, in this file and
- * app/contact/page.tsx. The forms' labels, buttons and confirmations are the
- * 2026-11-30 copy.
+ * choice, the call's video line, AUDIT_ORDER, CALL_BOOKED and PAID. The forms'
+ * labels, buttons and confirmations are the 2026-11-30 copy.
  */
 
 export type Intent = "audit" | "call" | "question";
@@ -41,9 +49,8 @@ type Option = {
   id: Intent;
   /** The tab. */
   label: string;
-  /** The panel's head: what this choice is, and the one figure it has. */
+  /** The panel's head: what this choice is. */
   heading: string;
-  price?: { figure: string; terms: string };
   blurb?: string;
   facts: readonly Fact[];
   /** The form's button, and its note field. A question needs its question. */
@@ -93,15 +100,11 @@ export const INTENTS: readonly Option[] = [
     id: "audit",
     label: "Start the audit",
     heading: AUDIT_TITLE,
-    price: { figure: PRICING.audit, terms: "one-time" },
+    /* The blurb is the home's PRICE.body, set by the page (see the header). */
     facts: [
       { icon: "report", text: "A PDF report and a walkthrough call" },
-      AUDIT_CHECKOUT_URL
-        ? { icon: "mail", text: "We reply within one business day" }
-        : {
-            icon: "mail",
-            text: "We email the invoice and the fact-sheet template within one business day",
-          },
+      /* The /pricing FAQ's "30 minutes to approve it". */
+      { icon: "clock", text: "About 30 minutes of your time" },
     ],
     submit: "Request the audit",
     noteLabel: "Anything we should know?",
@@ -109,17 +112,12 @@ export const INTENTS: readonly Option[] = [
     notePlaceholder: "Where you want to show up, and who's beating you there.",
     noteRequired: false,
     summary: "wants to start the audit",
-    /* With a checkout link the invoice step goes away, so the promise changes
-       with it. The panel then offers the link (app/contact/page.tsx). */
-    done: AUDIT_CHECKOUT_URL
-      ? {
-          heading: "Got it. We'll be in touch.",
-          body: "We reply within one business day. If you're ready now, you can pay by card.",
-        }
-      : {
-          heading: "Got it. Your invoice is next.",
-          body: "We'll email the invoice and the fact-sheet template within one business day.",
-        },
+    /* The form is the invoice path in both states: the only way to buy until
+       a checkout exists, then "Need an invoice instead?". */
+    done: {
+      heading: "Got it. Your invoice is next.",
+      body: "We'll email the invoice and the fact-sheet template within one business day.",
+    },
   },
   {
     id: "question",
@@ -185,3 +183,79 @@ export function inquirySource(intent: Intent, campaign: string | null): string {
   const code = campaign?.trim();
   return (code ? `${base}:${code}` : base).slice(0, LEAD_LIMITS.source);
 }
+
+/**
+ * The audit's order summary on /contact (AuditOrder, 2026-12-10): what's
+ * included (the home's PRICE.audit.includes, read by the component), the
+ * total, and the pay button beside "Talk to us first". The refund line is a
+ * fit refund, never a promise about results, so it sits inside the copy rules.
+ */
+export const AUDIT_ORDER = {
+  includes: "What's included",
+  total: "Total",
+  terms: "one-time",
+  pay: `Pay ${PRICING.audit} by card`,
+  talk: "Talk to us first",
+  finePrint:
+    "Secure payment by Stripe. We review your site before we start, and if the audit can't help you, we refund you in full.",
+  invoice: "Need an invoice instead? Request one",
+  /* Until a checkout exists, the form is the way to buy. */
+  invoiceNote: "We email the invoice and the fact-sheet template within one business day.",
+  talkLead: "Want to talk first?",
+  talkLink: "Book a call",
+} as const;
+
+/**
+ * What the call's panel says once Cal.com confirms a booking (CallBooked).
+ * Rendered by the island after the booking, never in the raw HTML: it is a
+ * state of the page, like a form's confirmation, not something a crawler
+ * should read as the page saying "You're booked".
+ */
+/**
+ * The window event CalEmbed fires when Cal.com confirms a booking, and the
+ * one CallBooked listens for. A plain DOM event keeps the two islands apart:
+ * the calendar knows nothing of the panel beside it.
+ */
+export const CALL_BOOKED_EVENT = "sable:call-booked";
+
+export const CALL_BOOKED = {
+  heading: "You're booked",
+  body: "The invite is in your inbox, with the video link. To move the call, use the link in the invite.",
+  before: "Before the call",
+  report: { lead: "Skim", link: "the sample report", rest: ", so you know what the audit covers." },
+  questions: "Note two or three questions your customers ask AI about businesses like yours.",
+  sure: {
+    lead: "Already sure?",
+    link: "Start the audit now",
+    rest: ", and we'll use the call to walk through your fact sheet.",
+  },
+} as const;
+
+/**
+ * /paid, where Stripe returns a buyer (2026-12-10). The steps after "Paid" are
+ * the home's STEPS 02 to 04, with when each happens; the last one says how the
+ * walkthrough gets booked. AUDIT_TURNAROUND stays empty until decided, and
+ * then the run has no timing rather than an invented one.
+ */
+export const PAID = {
+  eyebrow: "Payment received",
+  heading: "Here's what happens next",
+  lede: "Your receipt is on its way from Stripe. The rest takes about 30 minutes of your time.",
+  paid: { name: "Paid", when: "Today", body: "Your receipt comes from Stripe. Keep it for your records." },
+  when: {
+    facts: "Within one business day",
+    run: AUDIT_TURNAROUND,
+    walk: "When the report is ready",
+  },
+  walkBody:
+    "We email the PDF with a link to book your walkthrough call, then take you through the report and the ranked fix list.",
+  factSheet: {
+    heading: "Have a fact sheet or a price list?",
+    lead: "Send it to",
+    rest: "and accuracy scoring gets sharper.",
+  },
+  talk: {
+    heading: "Want to talk before we start?",
+    body: `Book a ${CALL_LENGTH} call with a founder. Bring your questions.`,
+  },
+} as const;

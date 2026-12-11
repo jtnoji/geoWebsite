@@ -16,8 +16,25 @@ import { intentFromHash } from "@/lib/contact";
  * - hashchange, which back and forward do fire.
  * A choice the visitor made stands until the URL asks again. It only ever sets
  * `checked`, so the radio group always names the panel on show.
+ *
+ * It also carries a cold email's `?src=` campaign code onto the audit's pay
+ * button (2026-12-10) as Stripe's `client_reference_id`, so the sale keeps the
+ * attribution an inquiry's `source` keeps. Stripe takes letters, digits,
+ * dashes and underscores up to 200 characters; any other code is left off
+ * rather than cleaned up. Without JavaScript the button still pays.
  */
 export default function ContactIntent() {
+  useEffect(() => {
+    const campaign = new URLSearchParams(window.location.search).get("src");
+    if (campaign && /^[A-Za-z0-9_-]{1,200}$/.test(campaign)) {
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-checkout]")) {
+        const url = new URL(link.href);
+        url.searchParams.set("client_reference_id", campaign);
+        link.href = url.toString();
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const pick = (hash: string) => {
       const intent = intentFromHash(hash);

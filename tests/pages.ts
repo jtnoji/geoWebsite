@@ -166,7 +166,8 @@ export const PAGES: PageSpec[] = [
        the ContactForm island, so these also prove its server render ships. */
     mustContain: [
       "Start your audit or book a call",
-      "What happens next",
+      /* The home's steps, under the panels since 2026-12-10. */
+      "How the audit works",
       "20-minute call",
       "What would you like to do?",
       "Start the audit",
@@ -174,6 +175,8 @@ export const PAGES: PageSpec[] = [
          show: the audit's and the question's too. */
       "Full AI Visibility Audit",
       "Your question",
+      /* The order summary's list, read from the home's price card. */
+      "Crawler and site audit",
     ],
     schemaTypes: ["ContactPage", "BreadcrumbList"],
   },

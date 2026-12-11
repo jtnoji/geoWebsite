@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CALL_BOOKED_EVENT } from "@/lib/contact";
 import { BOOKING_URL, CAL_EMBED_SCRIPT, CAL_LINK, CAL_ORIGIN, EMAIL } from "@/lib/site";
 
 /**
@@ -129,6 +130,14 @@ export default function CalEmbed() {
       hideEventTypeDetails: true,
       cssVarsPerTheme: { dark: vars, light: vars },
     });
+    /* A confirmed booking turns the panel beside the calendar into what to do
+       before the call (CallBooked, 2026-12-10). Cal names the event both ways
+       across versions; the panel only ever moves one way, so firing twice is
+       harmless. */
+    const booked = () => window.dispatchEvent(new CustomEvent(CALL_BOOKED_EVENT));
+    for (const action of ["bookingSuccessfulV2", "bookingSuccessful"]) {
+      ns("on", { action, callback: booked });
+    }
   }, []);
 
   if (!CAL_LINK) return null;

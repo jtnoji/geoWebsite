@@ -4,7 +4,7 @@ import FaqSection from "@/components/FaqSection";
 import PageSchema from "@/components/PageSchema";
 import { HEAD_SPLIT, SECTION } from "@/lib/layout";
 import { crumb, type Faq } from "@/lib/schema";
-import { BRAND, CAL_LINK, EMAIL, NAP } from "@/lib/site";
+import { AUDIT_CHECKOUT_URL, BRAND, CAL_LINK, EMAIL, NAP } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -34,6 +34,10 @@ export const metadata: Metadata = pageMeta({
  *     site (vercel.json `script-src`/`frame-src`), and a booking goes to
  *     Cal.com, not to Supabase. The answers that name Cal.com read CAL_LINK,
  *     so they appear and disappear with the calendar
+ *   - while AUDIT_CHECKOUT_URL is set (2026-12-10), the audit is paid on
+ *     Stripe's own checkout page: a navigation away from this site, so no
+ *     script and no CSP change. Stripe sees the card; we see the order. The
+ *     answers that name Stripe read AUDIT_CHECKOUT_URL
  *
  * The two RETENTION values below are business commitments, not observations.
  * They are the only numbers here that are not derived from the code, so they
@@ -43,6 +47,26 @@ export const metadata: Metadata = pageMeta({
 const RETENTION_MONTHS = 12;
 const DELETION_DAYS = 30;
 const EFFECTIVE = "25 July 2026";
+
+/**
+ * Who handles your details, for "Who else can see my details?". Cal.com and
+ * Stripe join the list only while the calendar (CAL_LINK) and the checkout
+ * (AUDIT_CHECKOUT_URL) are live, so the answer never names a company the site
+ * does not use.
+ */
+const PROCESSORS = [
+  "Vercel hosts the site and counts page views",
+  "Supabase stores your submission",
+  "Resend delivers the email that tells us your check or message arrived",
+  ...(CAL_LINK ? ["Cal.com books a call you pick a time for"] : []),
+  ...(AUDIT_CHECKOUT_URL ? ["Stripe takes payment for the audit"] : []),
+];
+const COMPANY_COUNT = ["None", "One", "Two", "Three", "Four", "Five", "Six"][PROCESSORS.length];
+
+/** "a, b, and c": the list as a sentence. */
+function listed(items: string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`;
+}
 
 const POLICY: Faq[] = [
   {
@@ -55,6 +79,15 @@ const POLICY: Faq[] = [
     answer:
       "Three things you type, and a note if you add one: your business name, your website and your email address. We also store which option you picked.",
   },
+  ...(AUDIT_CHECKOUT_URL
+    ? [
+        {
+          question: "What happens when I pay for the audit?",
+          answer:
+            "You pay on Stripe's checkout page. Stripe takes your card details, your email, and the business name and website you give for the audit. We see the order and the receipt, never your card number. What Stripe stores is set out in its own privacy policy.",
+        },
+      ]
+    : []),
   ...(CAL_LINK
     ? [
         {
@@ -104,10 +137,9 @@ const POLICY: Faq[] = [
     // NOT a `connect-src` entry in vercel.json. Any further destination for
     // this data gets named here in the same commit that adds it.
     question: "Who else can see my details?",
-    answer:
-      CAL_LINK
-        ? "Four companies, all acting as our infrastructure: Vercel hosts the site and counts page views, Supabase stores your submission, Resend delivers the email that tells us your check or message arrived, and Cal.com books a call you pick a time for. We do not sell your details, share them with advertisers, or add you to a marketing list."
-        : "Three companies, all acting as our infrastructure: Vercel hosts the site and counts page views, Supabase stores your submission, and Resend delivers the email that tells us your check or message arrived. We do not sell your details, share them with advertisers, or add you to a marketing list.",
+    answer: `${COMPANY_COUNT} companies, all acting as our infrastructure: ${listed(
+      PROCESSORS
+    )}. We do not sell your details, share them with advertisers, or add you to a marketing list.`,
   },
   {
     question: "How long do you keep it?",

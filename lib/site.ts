@@ -83,13 +83,21 @@ export const PRICING = {
 } as const;
 
 /**
- * Where the two conversion buttons go.
+ * Where the two conversion buttons go, and the two ways a visitor buys
+ * (2026-12-10, website-plan §6 "Pay and book flows").
  *
- * AUDIT_CHECKOUT_URL is a Stripe Payment Link (https://buy.stripe.com/...)
- * once one exists: a plain navigation, so it needs no CSP change or script.
- * EMPTY UNTIL IT EXISTS, and then "Get your audit" falls back to the form on
- * /contact (2026-11-30), with "Start the audit" already chosen (`#audit`).
- * Filling it is the whole launch swap: every button reads AUDIT_HREF.
+ * "Get your audit" always lands on the audit's order summary on /contact
+ * (`#audit`): what's included, the total, and the pay button. It never jumps
+ * straight to Stripe, because a $1,197 payment page reached from a header
+ * click, with nothing recapped, is an easy bounce; the summary costs one click
+ * and no fields.
+ *
+ * AUDIT_CHECKOUT_URL is the Stripe Payment Link (https://buy.stripe.com/...)
+ * behind the summary's "Pay $1,197 by card": a plain navigation, so it needs
+ * no CSP change or script. In Stripe, the link collects the website and the
+ * business name as custom fields and sends the buyer back to AUDIT_PAID_PATH.
+ * EMPTY UNTIL IT EXISTS, and then the summary offers the request form instead
+ * (we email an invoice), which stays as "Need an invoice instead?" after.
  *
  * A call is BOOKED ON THE PAGE (2026-12-04, Josh: "if they just enter an email
  * and then I have to email them to schedule the meeting, there will be a lower
@@ -111,8 +119,23 @@ export const CAL_ORIGIN = "https://app.cal.com";
 export const CAL_EMBED_SCRIPT = `${CAL_ORIGIN}/embed/embed.js`;
 /** The booking page itself, for the no-JavaScript line and the confirmation. */
 export const BOOKING_URL = CAL_LINK ? `https://cal.com/${CAL_LINK}` : "";
-export const AUDIT_HREF = AUDIT_CHECKOUT_URL || "/contact/#audit";
+export const AUDIT_HREF = "/contact/#audit";
 export const CALL_HREF = "/contact/#call";
+
+/**
+ * Where Stripe sends a buyer after paying: Stripe's "After payment" setting on
+ * the Payment Link is `${DOMAIN}${AUDIT_PAID_PATH}`. The page says what
+ * happens next. It cannot check that anyone paid (there is no backend), so it
+ * claims nothing about an order, is noindex, and stays out of the sitemap.
+ */
+export const AUDIT_PAID_PATH = "/paid/";
+
+/**
+ * How long the audit takes once the fact sheet is approved, as the paid page
+ * says it ("5 business days"). EMPTY UNTIL DECIDED (launch-checklist §2: the
+ * site invents no operational promise), and then that step shows no timing.
+ */
+export const AUDIT_TURNAROUND = "";
 
 /** The two button labels. Short enough for the header pill at 390px. */
 export const AUDIT_CTA = "Get your audit";

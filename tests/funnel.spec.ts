@@ -2,8 +2,17 @@ import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PAGES } from "./pages";
-import { CONTACT_AREA } from "../lib/contact";
-import { AUDIT_HREF, CAL_LINK, CALL_HREF, EMAIL } from "../lib/site";
+import { CALL_BOOKED_EVENT, CONTACT_AREA } from "../lib/contact";
+import { PRICE } from "../lib/home";
+import {
+  AUDIT_CHECKOUT_URL,
+  AUDIT_HREF,
+  AUDIT_PAID_PATH,
+  CAL_LINK,
+  CALL_HREF,
+  EMAIL,
+  PRICING,
+} from "../lib/site";
 
 /**
  * The funnel rule (website-plan.md §1): every page reaches the sale in one
@@ -106,10 +115,22 @@ const choice = (page: Page, id: string) => page.locator(`input[name="intent"][va
 /* Each choice has its own form (2026-12-04), so its fields carry its name. */
 const field = (page: Page, intent: string, name: string) => page.locator(`#${intent}-${name}`);
 
+/**
+ * The audit's request form. Until a checkout exists it is the way to buy and
+ * stands open; after, it waits under "Need an invoice instead?" (2026-12-10).
+ */
+async function openAuditForm(page: Page) {
+  if (AUDIT_CHECKOUT_URL) await page.locator(".invoice > summary").click();
+}
+
 test("the contact form opens on the choice the button asked for", async ({ page }) => {
   await page.goto("/contact/#audit");
   await expect(choice(page, "audit")).toBeChecked();
-  await expect(page.getByRole("button", { name: "Request the audit" })).toBeEnabled();
+  if (AUDIT_CHECKOUT_URL) {
+    await expect(page.locator('[data-intent="audit"] a[data-checkout]')).toBeVisible();
+  } else {
+    await expect(page.getByRole("button", { name: "Request the audit" })).toBeEnabled();
+  }
 
   await page.goto("/contact/#call");
   await expect(choice(page, "call")).toBeChecked();
@@ -135,6 +156,7 @@ test("the contact form sends one row the queue accepts, then confirms", async ({
     await route.fulfill({ status: 201, body: "" });
   });
   await page.goto("/contact/?src=test-campaign#audit");
+  await openAuditForm(page);
 
   await field(page, "audit", "business").fill("Bluequarry Growth (test)");
   // A bare hostname, the way people type it: the row needs the scheme.
@@ -198,6 +220,7 @@ test("a failed send says so and gives the address", async ({ page }) => {
   await page.route("**/rest/v1/leads", (route) => route.fulfill({ status: 401, body: "" }));
   // The audit's form: the call's panel holds the calendar once CAL_LINK is set.
   await page.goto("/contact/#audit");
+  await openAuditForm(page);
   await field(page, "audit", "business").fill("Bluequarry Growth (test)");
   await field(page, "audit", "website").fill("https://bluequarry-test.example.com");
   await field(page, "audit", "email").fill("founder@bluequarry-test.example.com");
@@ -237,4 +260,62 @@ test("a call is booked in the calendar once it exists, and requested until then"
     await expect(panel.getByTestId("cal-embed")).toHaveCount(0);
     await expect(panel.getByRole("button", { name: "Request a call" })).toBeEnabled();
   }
+});
+
+/* ---- The buying flows (round 3, 2026-12-10) --------------------------------
+   "Get your audit" lands on an order summary, a booked call turns its panel
+   into what to do before the call, and Stripe returns a buyer to /paid. */
+
+test("the audit's tab is an order summary that can switch to a call", async ({ page }) => {
+  await page.goto("/contact/#audit");
+  const panel = page.locator('[data-intent="audit"]');
+  for (const item of PRICE.audit.includes) await expect(panel).toContainText(item);
+  await expect(panel).toContainText("Total");
+  await expect(panel).toContainText(PRICING.audit);
+  if (AUDIT_CHECKOUT_URL) {
+    await expect(panel.locator("a[data-checkout]")).toHaveAttribute("href", AUDIT_CHECKOUT_URL);
+  }
+  // "Talk to us first", or "Want to talk first? Book a call" before a checkout.
+  await panel.locator('a[href="#call"]').first().click();
+  await expect(choice(page, "call")).toBeChecked();
+});
+
+test("a cold email's campaign code rides to Stripe, and nothing else does", async ({ page }) => {
+  test.skip(!AUDIT_CHECKOUT_URL, "no checkout link yet");
+  await page.goto("/contact/?src=spring-oakland_2#audit");
+  await expect(page.locator("a[data-checkout]")).toHaveAttribute(
+    "href",
+    /client_reference_id=spring-oakland_2/
+  );
+  // A code Stripe would refuse is left off rather than cleaned up.
+  await page.goto("/contact/?src=bad%20code!#audit");
+  await expect(page.locator("a[data-checkout]")).toHaveAttribute("href", AUDIT_CHECKOUT_URL);
+});
+
+test("a booking turns the call's panel into what to do before it", async ({ page }) => {
+  test.skip(!CAL_LINK, "no calendar yet");
+  await page.goto("/contact/#call");
+  const panel = page.locator('[data-intent="call"]');
+  await expect(panel.getByRole("heading", { name: "20-minute call" })).toBeVisible();
+  await expect(page.getByTestId("call-booked")).toBeEmpty();
+  // What CalEmbed fires on Cal's booking events.
+  await page.evaluate((name) => window.dispatchEvent(new CustomEvent(name)), CALL_BOOKED_EVENT);
+  await expect(panel.getByRole("heading", { name: "You're booked" })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "20-minute call" })).toBeHidden();
+  await panel.getByRole("link", { name: "Start the audit now" }).click();
+  await expect(choice(page, "audit")).toBeChecked();
+});
+
+test("the paid page says what happens next, and stays out of search", async ({ page, request }) => {
+  const res = await page.goto(AUDIT_PAID_PATH);
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Here's what happens next");
+  for (const step of ["Paid", "Approve the facts", "We run it", "Walk through it"]) {
+    await expect(page.locator("ol")).toContainText(step);
+  }
+  // It cannot know anyone paid, so search engines and the sitemap never get it.
+  expect(await page.locator('meta[name="robots"]').first().getAttribute("content")).toContain("noindex");
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).not.toContain(AUDIT_PAID_PATH);
+  await expect(page.locator(`main a[href="${CALL_HREF}"]`)).toBeVisible();
 });

@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AuditOrder from "@/components/AuditOrder";
 import CalEmbed from "@/components/CalEmbed";
+import CallBooked from "@/components/CallBooked";
 import ContactForm from "@/components/ContactForm";
 import ContactIntent from "@/components/ContactIntent";
 import Eyebrow from "@/components/Eyebrow";
 import Icon from "@/components/Icon";
 import PageSchema from "@/components/PageSchema";
 import { DEFAULT_INTENT, INTENTS, type Intent } from "@/lib/contact";
+import { PRICE, STEPS } from "@/lib/home";
 import { EYEBROW_GAP, SECTION_X } from "@/lib/layout";
 import { crumb } from "@/lib/schema";
-import {
-  AUDIT_CHECKOUT_URL,
-  AUDIT_TITLE,
-  BOOKING_URL,
-  CAL_LINK,
-  CALL_LENGTH,
-  EMAIL,
-  OFFER,
-  PRICING,
-} from "@/lib/site";
+import { AUDIT_TITLE, BOOKING_URL, CAL_LINK, CALL_LENGTH, EMAIL, OFFER } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -29,31 +23,6 @@ export const metadata: Metadata = pageMeta({
 
 const LINK_CLASS =
   "font-semibold text-ink underline decoration-line-dark underline-offset-4 transition-colors hover:decoration-ink";
-
-/**
- * What follows a request, in order (a sequence, so it is numbered). The call's
- * length is kept on one line: a browser may break after a hyphen, which set
- * "20-" and "minute call" on two lines at phone width.
- */
-const NEXT_STEPS: { key: string; text: React.ReactNode }[] = [
-  { key: "reply", text: "We reply within one business day." },
-  {
-    key: "call",
-    text: CAL_LINK ? (
-      <>
-        If you&rsquo;d like to talk first, pick a time for a{" "}
-        <span className="whitespace-nowrap">{`${CALL_LENGTH} call`}</span> above.
-      </>
-    ) : (
-      <>
-        If you&rsquo;d like to talk first, we set up a{" "}
-        <span className="whitespace-nowrap">{`${CALL_LENGTH} call`}</span>.
-      </>
-    ),
-  },
-  { key: "pay", text: "You pay for the audit and approve a short fact sheet." },
-  { key: "run", text: "We run the audit and walk you through the report on a call." },
-];
 
 /** Without JavaScript a form cannot send and the calendar cannot load. */
 function NoScript({ intent }: { intent: Intent }) {
@@ -80,11 +49,20 @@ function NoScript({ intent }: { intent: Intent }) {
   );
 }
 
-/** The way to act on each choice: the calendar for a call, else its form. */
+/**
+ * The way to act on each choice: the calendar for a call (its form until
+ * CAL_LINK is set), the order summary for the audit, a form for a question.
+ */
 function Action({ intent }: { intent: Intent }) {
   return (
     <>
-      {intent === "call" && CAL_LINK ? <CalEmbed /> : <ContactForm intent={intent} />}
+      {intent === "audit" ? (
+        <AuditOrder />
+      ) : intent === "call" && CAL_LINK ? (
+        <CalEmbed />
+      ) : (
+        <ContactForm intent={intent} />
+      )}
       <NoScript intent={intent} />
     </>
   );
@@ -105,14 +83,7 @@ function Aside({ intent }: { intent: Intent }) {
     );
   }
   if (intent === "audit") {
-    return AUDIT_CHECKOUT_URL ? (
-      <p className={line}>
-        Ready now?{" "}
-        <a href={AUDIT_CHECKOUT_URL} className={LINK_CLASS}>
-          {`Pay ${PRICING.audit} by card`}
-        </a>
-      </p>
-    ) : (
+    return (
       <p className={line}>
         Want to see it first?{" "}
         <Link href="/sample-report/" className={LINK_CLASS}>
@@ -128,23 +99,28 @@ function Aside({ intent }: { intent: Intent }) {
 /**
  * Rebuilt 2026-11-30 as one form (Josh: "it should be a lot more streamlined
  * ... an integrated form / booking link / other things for less friction"),
- * and again 2026-12-04 after two rounds of mockups (Josh: "It looks terrible
- * and weird", then "I prefer the ones that blend a little more seamlessly into
+ * again 2026-12-04 after two rounds of mockups (Josh: "It looks terrible and
+ * weird", then "I prefer the ones that blend a little more seamlessly into
  * the page" and "an embedded booking link may be better"; he picked "Pick a
- * time on the page").
+ * time on the page"), and given the round-3 buying flows on 2026-12-10
+ * (website-plan §6 "Pay and book flows"): the audit's panel is an order
+ * summary with a pay button (AuditOrder), and a booked call turns the call's
+ * panel into what to do before it (CallBooked).
  *
  * The head, then three plain tabs, then the chosen panel: what the choice is on
- * the left, the way to do it on the right. Nothing is boxed: the calendar and
- * the forms stand on the night like every graphic on the site. A call is
- * booked in Cal.com's calendar (CalEmbed) once CAL_LINK is set, and requested
- * through the form until then.
+ * the left, the way to do it on the right. Nothing is boxed: the calendar, the
+ * summary and the forms stand on the night like every graphic on the site.
  *
  * The tabs are radio inputs in their labels, and globals.css ("/contact's
  * tabs") shows the panel whose input is checked, so every panel's copy is in
  * the raw HTML and the tabs work without a script. ContactIntent checks the
  * one the URL asks for: `#call` and `#audit` from the conversion buttons,
  * `#question` by hand. Each tab label carries that id, so the hash also
- * scrolls the tabs into view.
+ * scrolls the tabs into view, and a same-page `#call` or `#audit` link
+ * ("Talk to us first", "Start the audit now") switches the tab.
+ *
+ * Under the panels, the home's "How the audit works" steps, read from STEPS
+ * rather than retyped: the same four steps from buying to the walkthrough.
  */
 export default function Contact() {
   return (
@@ -194,34 +170,31 @@ export default function Contact() {
             className="intent-panel mt-9 gap-10 lg:mt-11 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-x-16 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:gap-x-20"
           >
             <div className="min-w-0">
-              <h2
-                id={`${o.id}-heading`}
-                className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink"
-              >
-                {o.heading}
-              </h2>
-              {o.price ? (
-                <p className="mt-3.5 flex items-baseline gap-2.5">
-                  <span className="display display-light text-[36px] leading-none text-ink">
-                    {o.price.figure}
-                  </span>
-                  <span className="text-sm text-ink-faint">{o.price.terms}</span>
-                </p>
-              ) : null}
-              {o.blurb ? (
-                <p className="mt-2.5 max-w-[40ch] text-[15px] leading-[1.65] text-ink-soft">
-                  {o.blurb}
-                </p>
-              ) : null}
-              <ul className="mt-6 flex flex-col gap-3.5 text-[14.5px] leading-[1.45] text-ink">
-                {o.facts.map((fact) => (
-                  <li key={fact.text} className="flex items-start gap-3">
-                    <Icon name={fact.icon} size={18} className="mt-px shrink-0 text-ink-faint" />
-                    <span className="text-pretty">{fact.text}</span>
-                  </li>
-                ))}
-              </ul>
-              <Aside intent={o.id} />
+              {/* What the choice is. A booked call hides it for CallBooked. */}
+              <div className="panel-details">
+                <h2
+                  id={`${o.id}-heading`}
+                  className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink"
+                >
+                  {o.heading}
+                </h2>
+                {/* The audit's line is the home's price-card line. */}
+                {o.id === "audit" || o.blurb ? (
+                  <p className="mt-2.5 max-w-[40ch] text-[15px] leading-[1.65] text-ink-soft">
+                    {o.id === "audit" ? PRICE.body : o.blurb}
+                  </p>
+                ) : null}
+                <ul className="mt-6 flex flex-col gap-3.5 text-[14.5px] leading-[1.45] text-ink">
+                  {o.facts.map((fact) => (
+                    <li key={fact.text} className="flex items-start gap-3">
+                      <Icon name={fact.icon} size={18} className="mt-px shrink-0 text-ink-faint" />
+                      <span className="text-pretty">{fact.text}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Aside intent={o.id} />
+              </div>
+              {o.id === "call" && CAL_LINK ? <CallBooked /> : null}
             </div>
             <div className="min-w-0">
               <Action intent={o.id} />
@@ -232,19 +205,22 @@ export default function Contact() {
       <ContactIntent />
 
       <section className="mt-20 lg:mt-28">
-        <h2 className="text-[15px] font-semibold text-ink">What happens next</h2>
-        {/* The type size sits on the list, so its `ch` measure is counted in
-            the size the steps are set in. */}
+        <h2 className="text-[15px] font-semibold text-ink">{STEPS.heading}</h2>
+        {/* A sequence, so it is numbered. The type size sits on the list, so
+            its `ch` measure is counted in the size the steps are set in. */}
         <ol className="mt-4 grid gap-x-8 text-[15px] lg:grid-cols-4">
-          {NEXT_STEPS.map((step, i) => (
+          {STEPS.steps.map((step, i) => (
             <li
-              key={step.key}
-              className="grid grid-cols-[22px_minmax(0,1fr)] items-baseline gap-2.5 border-t border-line py-3 leading-[1.55] text-ink text-pretty lg:block lg:pt-3.5"
+              key={step.no}
+              className="grid grid-cols-[22px_minmax(0,1fr)] items-baseline gap-2.5 border-t border-line py-3 leading-[1.55] lg:block lg:pt-3.5"
             >
               <span aria-hidden="true" className="text-[14px] font-semibold text-ink-faint lg:mb-1.5 lg:block">
                 {i + 1}
               </span>
-              <span>{step.text}</span>
+              <span>
+                <span className="block font-semibold text-ink">{step.name}</span>
+                <span className="mt-1 block text-[14.5px] text-ink-soft text-pretty">{step.body}</span>
+              </span>
             </li>
           ))}
         </ol>

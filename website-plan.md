@@ -29,8 +29,9 @@ as `BRAND`; occurrences of `[Brand]` below are historical and read as Sable.
 /learn               Learn hub (FAQ-style articles)
 /learn/<slug>        Individual articles
 /about               About the founders
-/contact             Contact / Book a call
+/contact             Contact / Book a call / the audit's order summary
 /our-score           We audited ourselves (dogfood page)
+/paid                Where Stripe returns a buyer (noindex, not in the sitemap)
 ```
 
 Navigation: Home · How it works · Sample report · Pricing · Learn · About — with
@@ -372,12 +373,20 @@ the left, the way to do it on the right, nothing boxed.
   (`CAL_LINK`), themed to the night. Until `CAL_LINK` is set the facts are
   20 minutes · We email you within one business day to set a time, and the
   right holds the request form ("Request a call").
-- **Start the audit.** "Full AI Visibility Audit", "$1,197 one-time". Facts: A
-  PDF report and a walkthrough call · We email the invoice and the fact-sheet
-  template within one business day. "Want to see it first? Read the sample
-  report." On the right: Business name · Website · Email · "Anything we should
-  know? (optional)", then **Request the audit** with "Or email hello@…" beside
-  it.
+- **Start the audit** is the order summary (2026-12-10, §6, Pay and book
+  flows). On the left: "Full AI Visibility Audit", the price card's "Pay once
+  and keep the report and the fix list, whether or not you work with us
+  after." Facts: A PDF report and a walkthrough call · About 30 minutes of your
+  time. "Want to see it first? Read the sample report." On the right: "What's
+  included", the price card's six lines with Sky checks, then a hairline and
+  "Total $1,197 one-time". With a Stripe link (`AUDIT_CHECKOUT_URL`): **Pay
+  $1,197 by card** beside an outlined **Talk to us first**, "Secure payment by
+  Stripe. We review your site before we start, and if the audit can't help
+  you, we refund you in full.", and "Need an invoice instead? Request one"
+  folding the form. Until then: "We email the invoice and the fact-sheet
+  template within one business day.", the form (Business name · Website ·
+  Email · "Anything we should know? (optional)", **Request the audit**, "Or
+  email hello@…"), then "Want to talk first? Book a call".
 - **Ask a question.** "Ask a question". Fact: We reply by email within one
   business day. The same form, the note becoming "Your question" and
   required, then **Send my question**.
@@ -385,11 +394,40 @@ the left, the way to do it on the right, nothing boxed.
 Each form's confirmation names what happens next and the address we will
 reply to, with "Wrong address? Edit and resend".
 
-**Under them:** "What happens next" in four columns (we reply within one
-business day; a 20-minute call with a founder if you'd like to talk first,
-"pick a time … above" once the calendar is live; you pay and approve a short
-fact sheet; we run the audit and walk you through it on a call), then "Prefer
-a first look before you buy? Run the free AI visibility check."
+**A booked call** (once Cal.com confirms): Cal's confirmation replaces the
+calendar, and the left side becomes "You're booked" ("The invite is in your
+inbox, with the video link. To move the call, use the link in the invite."),
+"Before the call" (Skim the sample report, so you know what the audit
+covers. · Note two or three questions your customers ask AI about businesses
+like yours.), and "Already sure? Start the audit now, and we'll use the call
+to walk through your fact sheet."
+
+**Under them:** the home's "How the audit works", its four steps (Start ·
+Approve the facts · We run it · Walk through it) in four columns, then
+"Prefer a first look before you buy? Run the free AI visibility check."
+
+### Paid (/paid)
+
+Where Stripe returns a buyer (2026-12-10, §6, Pay and book flows). Noindex,
+nofollow, out of the sitemap and the footer, and it claims nothing about an
+order, since a static page cannot check that anyone paid.
+
+> [ Payment received ]
+>
+> ## Here's what happens next
+>
+> Your receipt is on its way from Stripe. The rest takes about 30 minutes of
+> your time.
+
+A line of four steps, the first done: Paid (Today: "Your receipt comes from
+Stripe. Keep it for your records.") · Approve the facts (Within one business
+day; the home's step) · We run it (the home's step, with the turnaround once
+decided) · Walk through it (When the report is ready: "We email the PDF with
+a link to book your walkthrough call, then take you through the report and
+the ranked fix list."). Beside it: "Have a fact sheet or a price list? Send it
+to hello@… and accuracy scoring gets sharper." and "Want to talk before we
+start? Book a 20-minute call with a founder. Bring your questions." with
+**Book a call**.
 
 ---
 
@@ -1076,6 +1114,53 @@ call bookings) so you know where the funnel leaks.
      says we don't publish the names, rather than dropping the check to pass
      it. geo.spec.ts scans the whole export for the names. Code comments
      still attribute decisions to Josh and Abhi; they never ship.
+
+- **Pay and book flows (2026-12-10, Josh).** After the calendar, "recommend
+  flows for the audit and the book a call / Should user be able to pay for
+  audit in the same flow?", then "Yes this makes sense", then, of the round-3
+  mockups (the Design canvas, page "Round 3: pay and book flows"),
+  "implmement". Decisions:
+  1. **Two ways in, one way through.** "Get your audit" leads to paying now;
+     "Book a call" leads to talking first, after which the founder sends the
+     same Stripe link. Both end at: paid, fact sheet, audit, report, walkthrough.
+  2. **The audit can be paid on the spot.** Requesting it and waiting for an
+     emailed invoice is the same round trip the calendar removed from calls.
+     A Stripe Payment Link (`AUDIT_CHECKOUT_URL`), a plain navigation, so no
+     backend, no script and no CSP change. In Stripe it collects the website
+     and business name as custom fields and returns the buyer to `/paid`.
+  3. **"Get your audit" always lands on the order summary**, never straight on
+     Stripe (`AUDIT_HREF` is `/contact/#audit` for good): a $1,197 payment
+     page from a header click, with nothing recapped, is an easy bounce. Only
+     the summary's pay button goes to Stripe. This replaces the 2026-11-30
+     plan, where filling the link repointed every button at Stripe.
+  4. **The invoice stays** as "Need an invoice instead?", a native disclosure
+     holding the audit's form, for businesses that pay that way. Until the
+     link exists the form is the way to buy and stands open.
+  5. **A fit refund, not a results promise:** "We review your site before we
+     start, and if the audit can't help you, we refund you in full." Shown
+     beside the pay button only.
+  6. **A booked call stays on the page.** Cal's confirmation replaces the
+     calendar, and CallBooked turns the left side into what to do before the
+     call, with "Start the audit now" for anyone already sure. It renders only
+     after the booking, so a crawler never reads the page as "You're booked".
+  7. **`/paid` claims nothing it cannot know.** No backend means no check on
+     Stripe's session, so it says what happens next and nothing about an order;
+     noindex, nofollow, outside the sitemap. The run's timing is
+     `AUDIT_TURNAROUND`, empty until decided, and then the step shows none.
+  8. **Attribution:** ContactIntent copies a cold email's `?src=` code onto the
+     pay link as Stripe's `client_reference_id` (letters, digits, dashes and
+     underscores only; anything else is left off).
+  9. **/privacy names Stripe while `AUDIT_CHECKOUT_URL` is set** (a new answer,
+     and Stripe in "who else"), the way it names Cal.com while `CAL_LINK` is.
+  10. **Open:** the audit's turnaround; the refund wording; a /terms page if
+     Stripe's terms checkbox is turned on (the site has none); Josh creates the
+     Stripe product and Payment Link (redirect to `${DOMAIN}/paid/`) and the
+     Cal.com event, with "Sable" as the display name, since Cal shows the
+     host's name in the confirmation and the invite and no founder name ships;
+     the walkthrough's own Cal.com event, linked from the report email.
+  11. **New copy for Josh's sign-off:** AUDIT_ORDER, CALL_BOOKED and PAID in
+     lib/contact.ts, including the promise "we'll use the call to walk through
+     your fact sheet" and "Within one business day" for the fact sheet.
 
 - **Book a call on the page (2026-12-04, Josh).** "rework the book a call
   form. It looks terrible and weird. Check how other sites are doing it and
