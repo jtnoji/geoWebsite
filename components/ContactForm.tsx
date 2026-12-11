@@ -4,19 +4,16 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   CONTACT_AREA,
-  DEFAULT_INTENT,
-  INTENTS,
   NOTE_MAX,
   inquiryDescription,
   inquirySource,
   intentById,
-  intentFromHash,
   type Intent,
 } from "@/lib/contact";
 import {
   EMAIL_SHAPE,
-  INPUT_CLASS,
-  LABEL_CLASS,
+  FIELD_ON_PAGE_CLASS,
+  LABEL_ON_PAGE_CLASS,
   LEAD_LIMITS,
   normalizeSite,
   postLead,
@@ -25,12 +22,18 @@ import {
   type Lead,
 } from "@/lib/leads";
 import { SAMPLE_CLIENT } from "@/lib/sample";
-import { AUDIT_CHECKOUT_URL, BOOKING_URL, EMAIL, PRICING } from "@/lib/site";
+import { AUDIT_CHECKOUT_URL, EMAIL, PRICING } from "@/lib/site";
 
 /**
- * /contact's form (2026-11-30): the second form island beside FreeCheckForm,
- * writing to the same leads queue through lib/leads.ts. Three choices, three
- * fields and an optional note, so asking costs about thirty seconds.
+ * One of /contact's forms (2026-11-30; one per choice since 2026-12-04): the
+ * second form island beside FreeCheckForm, writing to the same leads queue
+ * through lib/leads.ts. Three fields and a note, so asking costs about thirty
+ * seconds. The page renders one for the audit, one for a question, and one for
+ * a call while the calendar is not set up (CAL_LINK), each in its own panel;
+ * the tabs that switch the panels are the page's, not this island's.
+ *
+ * It stands on the page with no card (Josh, 2026-12-04: "blend a little more
+ * seamlessly into the page"), so its fields are soft fills (FIELD_ON_PAGE_CLASS).
  *
  * The row it writes uses only the columns the anon grant allows
  * (harden-leads-rls.sql) and marks itself with `source = contact:<choice>`
@@ -41,53 +44,6 @@ import { AUDIT_CHECKOUT_URL, BOOKING_URL, EMAIL, PRICING } from "@/lib/site";
  * silently reloads the page with the visitor's details in the URL.
  */
 
-/* ---- Which choice the URL asks for --------------------------------------
-   Both conversion buttons land here as /contact/#audit and /contact/#call.
-   The export cannot know the hash, so it is read after hydration, and again
-   whenever something asks for a choice:
-   - a click on a same-page link: the header's pair points here too, and Next
-     moves the hash with pushState, which fires no hashchange;
-   - hashchange, which back and forward do fire.
-   The snapshot is a string, "<hash>|<n>", read live from location unless a
-   click is ahead of Next's pushState. A string compares by value, so React's
-   re-check after subscribing sees a URL that Next only pushed at commit (a
-   soft navigation from another page renders this before the URL changes).
-   Every request bumps `n`, so pressing the same button again still overrides
-   a choice made since. */
-let clicked: string | null = null;
-let asks = 0;
-
-const askedSnapshot = () => `${clicked ?? window.location.hash}|${asks}`;
-
-function subscribeAsked(onChange: () => void) {
-  const onHash = () => {
-    clicked = null;
-    asks += 1;
-    onChange();
-  };
-  const onClick = (e: MouseEvent) => {
-    const link = (e.target as Element | null)?.closest?.("a[href]");
-    if (!(link instanceof HTMLAnchorElement)) return;
-    const url = new URL(link.href, window.location.href);
-    if (url.pathname !== window.location.pathname || !intentFromHash(url.hash)) return;
-    clicked = url.hash;
-    asks += 1;
-    onChange();
-  };
-  window.addEventListener("hashchange", onHash);
-  document.addEventListener("click", onClick);
-  return () => {
-    clicked = null;
-    window.removeEventListener("hashchange", onHash);
-    document.removeEventListener("click", onClick);
-  };
-}
-
-function parseAsked(snapshot: string) {
-  const cut = snapshot.lastIndexOf("|");
-  return { hash: snapshot.slice(0, cut), n: Number(snapshot.slice(cut + 1)) };
-}
-
 /* True once hydrated: the button is disabled in the exported HTML. */
 const noop = () => () => {};
 const useHydrated = () =>
@@ -97,23 +53,20 @@ const useHydrated = () =>
     () => false
   );
 
-type Sent = { intent: Intent; business: string; website: string; email: string; note: string };
+type Sent = { business: string; website: string; email: string; note: string };
 
-export default function ContactForm() {
-  const hydrated = useHydrated();
-  const urlAsked = parseAsked(useSyncExternalStore(subscribeAsked, askedSnapshot, () => "|0"));
-  /* A choice the visitor made stands until the URL asks again. */
-  const [picked, setPicked] = useState<{ intent: Intent; n: number } | null>(null);
-  const intent =
-    picked && picked.n === urlAsked.n
-      ? picked.intent
-      : (intentFromHash(urlAsked.hash) ?? DEFAULT_INTENT);
+const LINK_CLASS =
+  "font-semibold text-ink underline decoration-line-dark underline-offset-4 transition-colors hover:decoration-ink";
+
+export default function ContactForm({ intent }: { intent: Intent }) {
   const option = intentById(intent);
+  /* Every form on the page has its own ids, since all three are in the HTML. */
+  const id = (name: string) => `${intent}-${name}`;
+  const hydrated = useHydrated();
 
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [sent, setSent] = useState<Sent | null>(null);
   const websiteRef = useRef<HTMLInputElement>(null);
-  const noteRef = useRef<HTMLTextAreaElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
 
   /* `?site=` from a link prefills the website, as on /free-check. Written to
@@ -131,13 +84,6 @@ export default function ContactForm() {
     if (status === "done") doneRef.current?.focus();
   }, [status]);
 
-  function choose(next: Intent) {
-    // "Add your question" belongs to the question choice. Left set, it would
-    // block the form after switching away, since native validation runs first.
-    noteRef.current?.setCustomValidity("");
-    setPicked({ intent: next, n: urlAsked.n });
-  }
-
   /** Native validation with our wording: the bubble shows on the field. */
   function refuse(field: HTMLInputElement | HTMLTextAreaElement, message: string) {
     field.setCustomValidity(message);
@@ -151,7 +97,6 @@ export default function ContactForm() {
     const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
     const text = (name: string) => String(data.get(name) ?? "").trim();
 
-    const chosen = intentFromHash(text("intent")) ?? intent;
     const business = text("business");
     const email = text("email");
     const note = text("note");
@@ -159,7 +104,7 @@ export default function ContactForm() {
     // Honeypot: real visitors never see this field. A bot that fills it gets
     // a convincing confirmation and nothing is stored.
     if (text("company_website")) {
-      setSent({ intent: chosen, business, website: text("website"), email, note });
+      setSent({ business, website: text("website"), email, note });
       setStatus("done");
       return;
     }
@@ -168,26 +113,26 @@ export default function ContactForm() {
     const website = normalizeSite(text("website"));
     if (!website) return refuse(field("website"), "Enter your website, like yourbusiness.com.");
     if (!EMAIL_SHAPE.test(email)) return refuse(field("email"), "Check your email address.");
-    if (intentById(chosen).noteRequired && !note) {
+    if (option.noteRequired && !note) {
       return refuse(field("note"), "Add your question so we can answer it.");
     }
 
     setStatus("sending");
-    // Only columns the anon grant allows. `intent` is not one: it travels in
-    // `source` and `description`.
+    // Only columns the anon grant allows. The choice travels in `source` and
+    // `description`.
     const lead: Lead = {
       business,
       website,
       area: CONTACT_AREA,
-      description: inquiryDescription(chosen, note),
+      description: inquiryDescription(intent, note),
       email,
-      source: inquirySource(chosen, new URLSearchParams(window.location.search).get("src")),
+      source: inquirySource(intent, new URLSearchParams(window.location.search).get("src")),
       referrer: referrer(),
     };
 
     try {
       await postLead(lead);
-      setSent({ intent: chosen, business, website, email, note });
+      setSent({ business, website, email, note });
       setStatus("done");
     } catch {
       setStatus("error");
@@ -195,33 +140,24 @@ export default function ContactForm() {
   }
 
   if (status === "done" && sent) {
-    const done = intentById(sent.intent).done;
     return (
-      <div data-testid="contact-confirmation">
-        <h2 ref={doneRef} tabIndex={-1} className="display text-[27px] leading-[1.15] text-ink outline-none">
-          {done.heading}
-        </h2>
-        <p className="mt-3 text-base leading-7 text-ink-soft">{done.body}</p>
+      <div data-testid="contact-confirmation" className="max-w-[600px]">
+        <h3 ref={doneRef} tabIndex={-1} className="display text-[26px] leading-[1.15] text-ink outline-none">
+          {option.done.heading}
+        </h3>
+        <p className="mt-3 text-[15.5px] leading-7 text-ink-soft">{option.done.body}</p>
 
-        {sent.intent === "call" && BOOKING_URL ? (
-          <a href={BOOKING_URL} className="btn btn-ink mt-6 px-6 py-3 text-[15px]">
-            Pick a time now
-          </a>
-        ) : null}
-        {sent.intent === "audit" && AUDIT_CHECKOUT_URL ? (
-          <a href={AUDIT_CHECKOUT_URL} className="btn btn-ink mt-6 px-6 py-3 text-[15px]">
+        {intent === "audit" && AUDIT_CHECKOUT_URL ? (
+          <a href={AUDIT_CHECKOUT_URL} className="btn btn-ink mt-6 h-10 px-5 text-[14.5px]">
             {`Pay ${PRICING.audit} by card`}
           </a>
         ) : null}
 
-        <p className="mt-8 border-t border-line pt-5 text-sm leading-6 text-ink-soft">
+        <p className="mt-8 text-sm leading-6 text-ink-soft">
           We&rsquo;ll reply to <span className="font-semibold text-ink">{sent.email}</span>.{" "}
           <button
             type="button"
-            onClick={() => {
-              choose(sent.intent);
-              setStatus("idle");
-            }}
+            onClick={() => setStatus("idle")}
             className="font-semibold text-ink underline decoration-line-dark underline-offset-4 transition-colors hover:decoration-ink"
           >
             Wrong address? Edit and resend
@@ -232,71 +168,24 @@ export default function ContactForm() {
   }
 
   const sending = status === "sending";
+  const clearOnInput = (e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    e.currentTarget.setCustomValidity("");
 
   return (
-    <form onSubmit={handleSubmit} data-testid="contact-form">
+    <form onSubmit={handleSubmit} data-testid={`contact-form-${intent}`} className="max-w-[600px]">
       <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
-        <label htmlFor="company_website">Company website</label>
-        <input id="company_website" name="company_website" type="text" tabIndex={-1} autoComplete="off" />
+        <label htmlFor={id("company_website")}>Company website</label>
+        <input id={id("company_website")} name="company_website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       <fieldset disabled={sending} className="min-w-0">
-        <legend className={LABEL_CLASS}>What would you like to do?</legend>
-        {/* Radios under the choices, so the group is one tab stop with arrow
-            keys between choices, and the chosen look is the browser's own
-            :checked state rather than a copy of it. */}
-        <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
-          {INTENTS.map((o) => (
-            <label
-              key={o.id}
-              className="heel group relative flex cursor-pointer items-center justify-between gap-3 border border-field bg-paper-dim px-5 py-3 text-ink transition-colors hover:border-ink-faint has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cobalt has-[:focus-visible]:ring-offset-2 sm:flex-col sm:justify-center sm:gap-0.5 sm:px-3 sm:py-3.5 sm:text-center"
-            >
-              <input
-                type="radio"
-                name="intent"
-                value={o.id}
-                checked={intent === o.id}
-                onChange={() => choose(o.id)}
-                className="sr-only"
-              />
-              <span className="text-[15px] font-semibold leading-tight tracking-[-0.01em]">
-                {o.label}
-              </span>
-              {/* Transitions with the pill, or it turns white a beat before
-                  the pill turns navy and vanishes for that beat. */}
-              <span className="text-[13px] leading-tight text-ink-faint transition-colors group-has-[:checked]:text-paper/75">
-                {o.detail}
-              </span>
-            </label>
-          ))}
-        </div>
-
-        {/* The day a booking page or a checkout exists, the matching choice
-            offers it here as well as the request. */}
-        {intent === "call" && BOOKING_URL ? (
-          <p className="mt-3 text-sm leading-6 text-ink-soft">
-            Rather pick a time yourself?{" "}
-            <a href={BOOKING_URL} className="font-semibold text-ink underline decoration-line-dark underline-offset-4 hover:decoration-ink">
-              Open the calendar
-            </a>
-          </p>
-        ) : null}
-        {intent === "audit" && AUDIT_CHECKOUT_URL ? (
-          <p className="mt-3 text-sm leading-6 text-ink-soft">
-            Ready now?{" "}
-            <a href={AUDIT_CHECKOUT_URL} className="font-semibold text-ink underline decoration-line-dark underline-offset-4 hover:decoration-ink">
-              {`Pay ${PRICING.audit} by card`}
-            </a>
-          </p>
-        ) : null}
-
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-x-4">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="business" className={LABEL_CLASS}>
+            <label htmlFor={id("business")} className={LABEL_ON_PAGE_CLASS}>
               Business name
             </label>
             <input
-              id="business"
+              id={id("business")}
               name="business"
               type="text"
               required
@@ -304,19 +193,19 @@ export default function ContactForm() {
               maxLength={LEAD_LIMITS.business}
               placeholder={SAMPLE_CLIENT}
               defaultValue={sent?.business}
-              onInput={(e) => e.currentTarget.setCustomValidity("")}
-              className={INPUT_CLASS}
+              onInput={clearOnInput}
+              className={FIELD_ON_PAGE_CLASS}
             />
           </div>
           <div>
-            <label htmlFor="website" className={LABEL_CLASS}>
+            <label htmlFor={id("website")} className={LABEL_ON_PAGE_CLASS}>
               Website
             </label>
             {/* Text, not type=url: url demands the https:// that people
                 leave off. normalizeSite adds it on the way out. */}
             <input
               ref={websiteRef}
-              id="website"
+              id={id("website")}
               name="website"
               type="text"
               inputMode="url"
@@ -327,16 +216,16 @@ export default function ContactForm() {
               maxLength={200}
               placeholder="yourbusiness.com"
               defaultValue={sent?.website}
-              onInput={(e) => e.currentTarget.setCustomValidity("")}
-              className={INPUT_CLASS}
+              onInput={clearOnInput}
+              className={FIELD_ON_PAGE_CLASS}
             />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="email" className={LABEL_CLASS}>
+            <label htmlFor={id("email")} className={LABEL_ON_PAGE_CLASS}>
               Email
             </label>
             <input
-              id="email"
+              id={id("email")}
               name="email"
               type="email"
               required
@@ -344,39 +233,46 @@ export default function ContactForm() {
               maxLength={LEAD_LIMITS.email}
               placeholder="you@yourbusiness.com"
               defaultValue={sent?.email}
-              onInput={(e) => e.currentTarget.setCustomValidity("")}
-              className={INPUT_CLASS}
+              onInput={clearOnInput}
+              className={FIELD_ON_PAGE_CLASS}
             />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="note" className={LABEL_CLASS}>
+            <label htmlFor={id("note")} className={LABEL_ON_PAGE_CLASS}>
               {option.noteLabel}
-              {option.noteRequired ? null : (
-                <span className="font-medium text-ink-faint"> (optional)</span>
-              )}
+              {option.noteRequired ? null : <span className="text-ink-faint"> (optional)</span>}
             </label>
             <textarea
-              ref={noteRef}
-              id="note"
+              id={id("note")}
               name="note"
               rows={3}
               required={option.noteRequired}
               maxLength={NOTE_MAX}
               placeholder={option.notePlaceholder}
               defaultValue={sent?.note}
-              onInput={(e) => e.currentTarget.setCustomValidity("")}
-              className={INPUT_CLASS}
+              onInput={clearOnInput}
+              className={`${FIELD_ON_PAGE_CLASS} resize-y`}
             />
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={!hydrated || sending}
-          className="btn btn-ink mt-6 w-full px-4 py-[15px] text-[15.5px] disabled:opacity-60 sm:px-6"
-        >
-          {sending ? "Sending…" : option.submit}
-        </button>
+        {/* Compact at every width, never a bar across the column: 44px tall on
+            a phone for the thumb, 40px from sm, as the system's buttons are. */}
+        <div className="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
+          <button
+            type="submit"
+            disabled={!hydrated || sending}
+            className="btn btn-ink h-11 px-5 text-[15px] disabled:opacity-60 sm:h-10 sm:text-[14.5px]"
+          >
+            {sending ? "Sending…" : option.submit}
+          </button>
+          <p className="text-sm text-ink-faint">
+            Or email{" "}
+            <a href={`mailto:${EMAIL}`} className={LINK_CLASS}>
+              {EMAIL}
+            </a>
+          </p>
+        </div>
       </fieldset>
 
       {status === "error" ? (

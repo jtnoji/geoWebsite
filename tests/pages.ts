@@ -170,6 +170,10 @@ export const PAGES: PageSpec[] = [
       "20-minute call",
       "What would you like to do?",
       "Start the audit",
+      /* Every panel ships in the raw HTML (2026-12-04), not only the one on
+         show: the audit's and the question's too. */
+      "Full AI Visibility Audit",
+      "Your question",
     ],
     schemaTypes: ["ContactPage", "BreadcrumbList"],
   },

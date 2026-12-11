@@ -88,10 +88,23 @@ export async function postLead(lead: Lead): Promise<void> {
   if (!res.ok) throw new Error(`Submit failed: ${res.status}`);
 }
 
-/** The field style both forms share: a well of the night's ground in the
- *  form's card (the night theme, 2026-12-03). ink-faint placeholders measure
- *  6.4:1 on it. */
+/** The field style for a form in a card (/free-check): a well of the night's
+ *  ground in the card (the night theme, 2026-12-03). ink-faint placeholders
+ *  measure 6.4:1 on it. */
 export const INPUT_CLASS =
   "mt-2 w-full rounded-[10px] border border-field bg-paper px-[15px] py-[13px] text-[15px] text-ink placeholder:text-ink-faint focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/25";
 
 export const LABEL_CLASS = "block text-[13.5px] font-semibold text-ink";
+
+/**
+ * The field style for a form standing on the page with no card (/contact
+ * since 2026-12-04, Josh: "I prefer the ones that blend a little more
+ * seamlessly into the page"): a soft fill a step lighter than the night and no
+ * outline, so the form reads as part of the page. A hairline comes on hover
+ * and the cobalt ring on focus. ink-faint placeholders measure 5.6:1 on the
+ * fill. 16px on phones, because iOS zooms into any field set smaller.
+ */
+export const FIELD_ON_PAGE_CLASS =
+  "mt-2 block w-full rounded-lg border border-transparent bg-paper-dim px-3.5 py-[9px] text-[16px] leading-6 text-ink placeholder:text-ink-faint transition-colors hover:border-line-dark focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/25 sm:text-[15px]";
+
+export const LABEL_ON_PAGE_CLASS = "block text-[13.5px] font-medium text-ink-soft";

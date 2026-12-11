@@ -96,7 +96,9 @@ geoWebsite/
 │   ├── ReportTour.tsx          # /sample-report: the report as the PDF on a navy viewer panel, each page's notes in its margins (2026-12-01; panel 2026-12-03, grey then navy)
 │   ├── ReportSections.tsx      # the report's page bodies: cover, ten sections, fix list (ReportPreview folded in)
 │   ├── FreeCheckForm.tsx       # 'use client' island: the form's submit state
-│   └── ContactForm.tsx         # 'use client' island: /contact's form (2026-11-30, §6e)
+│   ├── ContactForm.tsx         # 'use client' island: one of /contact's forms, one per choice (2026-11-30, §6e; 2026-12-04)
+│   ├── CalEmbed.tsx            # 'use client' island: the call's Cal.com calendar on /contact, themed to the night (2026-12-04)
+│   └── ContactIntent.tsx       # 'use client', renders nothing: checks /contact's tab from #call / #audit / #question
 ├── lib/
 │   ├── schema.ts               # JSON-LD builders: org(), faq(), person(), service(), article()
 │   ├── site.ts                 # single source of truth: brand, domain, NAP, founders, links
@@ -138,7 +140,7 @@ here — when the name and prices land, they change in ONE file.
 | /learn/[slug] | markdown render, byline ("Sable"), Cta | WebPage + BreadcrumbList + Article (author: the Organization) |
 | /about | unnamed founder cards, Cta | AboutPage + BreadcrumbList (no Person since 2026-11-30: no names) |
 | /our-score | audit-results table (hand-authored JSON at first), Cta | WebPage + BreadcrumbList |
-| /contact | ContactForm (three choices, into the leads queue), what happens next, the direct routes; no Cta (it is where the Cta goes) | ContactPage + BreadcrumbList |
+| /contact | Three tabs over three panels (2026-12-04): a call booked in Cal.com's embedded calendar (CalEmbed; the request form until CAL_LINK is set), the audit's form and a question's form, each into the leads queue; what happens next; no Cta (it is where the Cta goes) | ContactPage + BreadcrumbList |
 | /privacy | legal notice | WebPage + BreadcrumbList |
 
 **The graph is `@id`-linked (2026-07-31).** Before this, Organization and

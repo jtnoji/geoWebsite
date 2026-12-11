@@ -346,12 +346,14 @@ publishes their own audit of themselves.
 
 ### Contact (/contact)
 
-**Rebuilt 2026-11-30 as one form** (Josh: "it should be a lot more streamlined
-... an integrated form / booking link / other things for less friction to
-inquire"; §6, Contact rework). Both conversion buttons land here until their
-real destinations exist, and the hash picks the matching choice (`#audit`,
-`#call`). The composition is /free-check's: head left, the form in a white
-card right, the supporting lines under the head.
+**Rebuilt 2026-12-04 as three tabs, with the call booked on the page** (§6,
+Book a call on the page). Josh: "rework the book a call form. It looks
+terrible and weird", then, of the first mockups, "I prefer the ones that blend
+a little more seamlessly into the page", and "an embedded booking link may be
+better"; he picked round 2's "Pick a time on the page" and Cal.com. It was one
+form in a card with three heel-shaped choice tiles (2026-11-30, §6, Contact
+rework). Both conversion buttons land here (`#call`, and `#audit` until a
+checkout exists), and the hash picks the tab.
 
 > [ Contact ]
 >
@@ -359,21 +361,35 @@ card right, the supporting lines under the head.
 >
 > Tell us where to look and what you need. We reply within one business day.
 
-**The form:** "What would you like to do?" with three choices, each with one
-fact under it: Start the audit ($1,197, one-time) · Book a call (20 minutes) ·
-Ask a question (We reply by email). Then Business name · Website (a bare
-hostname is fine) · Email · "Anything we should know? (optional)", which
-becomes "Your question" and turns required for a question. The button names
-the choice: **Request the audit** / **Request a call** / **Send my question**.
-The confirmation names what happens next and the address we will reply to,
-with "Wrong address? Edit and resend".
+**The tabs:** Book a call · Start the audit · Ask a question, plain text with
+a Sky line under the chosen one. Each tab shows a panel: what the choice is on
+the left, the way to do it on the right, nothing boxed.
 
-**Beside it:** "What happens next" (we reply within one business day; a
-20-minute call with Josh if you'd like to talk first; you pay and approve a
-short fact sheet; we run the audit and walk you through it on a call), "Or
-reach us directly" (the email, and the booking and checkout
-links on the day they exist), then "Prefer a first look before you buy? Run
-the free AI visibility check."
+- **Book a call.** "20-minute call", "With a founder, about your business and
+  the audit. Bring your questions." Facts: 20 minutes · Video call, the link
+  comes with the invite · Times are in your time zone. "No time that suits
+  you? Email hello@… and we'll find one." On the right, Cal.com's calendar
+  (`CAL_LINK`), themed to the night. Until `CAL_LINK` is set the facts are
+  20 minutes · We email you within one business day to set a time, and the
+  right holds the request form ("Request a call").
+- **Start the audit.** "Full AI Visibility Audit", "$1,197 one-time". Facts: A
+  PDF report and a walkthrough call · We email the invoice and the fact-sheet
+  template within one business day. "Want to see it first? Read the sample
+  report." On the right: Business name · Website · Email · "Anything we should
+  know? (optional)", then **Request the audit** with "Or email hello@…" beside
+  it.
+- **Ask a question.** "Ask a question". Fact: We reply by email within one
+  business day. The same form, the note becoming "Your question" and
+  required, then **Send my question**.
+
+Each form's confirmation names what happens next and the address we will
+reply to, with "Wrong address? Edit and resend".
+
+**Under them:** "What happens next" in four columns (we reply within one
+business day; a 20-minute call with a founder if you'd like to talk first,
+"pick a time … above" once the calendar is live; you pay and approve a short
+fact sheet; we run the audit and walk you through it on a call), then "Prefer
+a first look before you buy? Run the free AI visibility check."
 
 ---
 
@@ -1060,6 +1076,56 @@ call bookings) so you know where the funnel leaks.
      says we don't publish the names, rather than dropping the check to pass
      it. geo.spec.ts scans the whole export for the names. Code comments
      still attribute decisions to Josh and Abhi; they never ship.
+
+- **Book a call on the page (2026-12-04, Josh).** "rework the book a call
+  form. It looks terrible and weird. Check how other sites are doing it and
+  then mock some up and then adjust." Decisions:
+  1. **What others do.** Linear, Vercel, Attio, Profound, Supabase, Stripe,
+     Athena, Scrunch, withdaydream.com and Cal.com's own booker: one job per
+     form, compact fields and buttons, and the meeting set out (who, how long,
+     how). Ours opened with a three-way chooser drawn as big two-line heel
+     tiles, the chosen one a white fill that read as a button, over a
+     full-width white submit, in a card with a shadow.
+  2. **Two rounds of mockups** (the Design canvas in the session's artifacts).
+     Round 1 (a booking card, a quiet form, a centred card) was rejected: "I
+     prefer the ones that blend a little more seamlessly into the page". Round
+     2 boxes nothing; Josh picked A, "Pick a time on the page".
+  3. **Book on the page, not request and wait** (Josh: "if they just enter an
+     email and then I have to email them to schedule the meeting, there will
+     be a lower conversion rate"). The call's panel embeds a real calendar,
+     so the visitor leaves with a time and an invite.
+  4. **Cal.com, not Calendly.** Cal.com's free embed takes our colours as CSS
+     variables and hides its own event panel, so it stands on the navy with
+     no box; tested 2026-12-04 under the site's CSP in Chromium and WebKit,
+     side by side from 1280px (its column is 780px: Cal stacks the calendar
+     over the times in a frame under 768px). Calendly recolours its embed only
+     on a paid plan.
+  5. **The CSP.** vercel.json allows `https://app.cal.com` in `script-src`,
+     Cal's three hosts in `frame-src` (it was `'none'`), and `https://cal.com`
+     in `font-src`; `connect-src` is unchanged. harden-export.mjs now carries
+     plain https origins from the header's `script-src` into each page's meta
+     policy; it kept only `'self'`, which would have blocked the embed while
+     the header allowed it. The loader is module code in CalEmbed, so no new
+     inline script is hashed.
+  6. **The tabs are radio inputs switched by `:has()`**, the console's pattern,
+     so every panel's copy is in the raw HTML. Each choice has its own form,
+     its field ids prefixed with the choice; the fields are soft fills on the
+     page (`FIELD_ON_PAGE_CLASS`). /free-check keeps its card and its wells.
+  7. **A booked call lives in Cal.com, not the leads queue.** Cal.com emails
+     the host and the guest; the queue still takes the audit's and the
+     question's forms, and the call's form until `CAL_LINK` is set. A booking
+     does not carry `?src=`; passing it to Cal as metadata is not built.
+  8. **/privacy names Cal.com while `CAL_LINK` is set** (a new answer, plus the
+     cookies and "who else" answers), and drops it while it is empty.
+  9. **Open: Josh creates the Cal.com event** (a free account, his calendar
+     connected, a 20-minute event with a video location, perhaps a required
+     "Website" booking question) and pastes `<user>/<event>` into `CAL_LINK`.
+     "Video call, the link comes with the invite" assumes a video location;
+     change it if the call is by phone.
+  10. **New copy for Josh's sign-off:** the facts beside each choice, "No time
+     that suits you? Email … and we'll find one.", "Want to see it first? Read
+     the sample report.", the step's "pick a time … above", and the privacy
+     answers that name Cal.com.
 
 - **The headline names the end result (2026-11-30, Josh).** First: "Don't
   lead with 'is AI recommending our competitors' It should lead with what we

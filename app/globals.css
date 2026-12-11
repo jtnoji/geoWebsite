@@ -2216,6 +2216,80 @@ body:has(.act-buying) .footer-band::before {
   }
 }
 
+/* ---- /contact's tabs (app/contact/page.tsx, 2026-12-04) ------------------
+   Three plain tabs over three panels: Book a call, Start the audit, Ask a
+   question. Each tab is a label with its radio input inside, and :has() shows
+   the panel whose input is checked, the console's pattern: every panel's copy
+   is in the raw HTML, the tabs are a keyboard radio group, and nothing needs a
+   script (ContactIntent only checks the tab the URL asks for). The call's
+   panel shows by default, so a browser without :has() still shows it.
+
+   Nothing is boxed (Josh: "blend a little more seamlessly into the page"):
+   the chosen tab is ink with a Sky line under it, the selection's colour, and
+   the others are ink-faint. No track, no pill, no rule across the row. */
+.intent-tab {
+  position: relative;
+  padding-bottom: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--color-ink-faint);
+  transition: color 150ms;
+}
+
+@media (max-width: 639px) {
+  .intent-tab {
+    font-size: 14.5px;
+  }
+}
+
+.intent-tab:hover {
+  color: var(--color-ink-soft);
+}
+
+.intent-tab::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-sky);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.intent-tab:has(:checked) {
+  color: var(--color-ink);
+}
+
+.intent-tab:has(:checked)::after {
+  opacity: 1;
+}
+
+.intent-tab:has(:focus-visible) {
+  border-radius: 4px;
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 4px;
+}
+
+.intent-panel {
+  display: none;
+}
+
+.intent-panel[data-intent="call"],
+.intents:has(.intent-input[value="audit"]:checked) .intent-panel[data-intent="audit"],
+.intents:has(.intent-input[value="question"]:checked) .intent-panel[data-intent="question"] {
+  display: grid;
+}
+
+.intents:has(.intent-input:not([value="call"]):checked) .intent-panel[data-intent="call"] {
+  display: none;
+}
+
 /* ---- The FAQ accordion (FaqSection `accordion`) --------------------------
    Native <details>, so it opens and closes with no script. The marker is
    replaced by the plus, which turns to a cross when the item is open.

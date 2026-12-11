@@ -86,22 +86,33 @@ export const PRICING = {
  * Where the two conversion buttons go.
  *
  * AUDIT_CHECKOUT_URL is a Stripe Payment Link (https://buy.stripe.com/...)
- * once one exists, and BOOKING_URL the Cal.com or Calendly page. Both are
- * plain navigations, so neither needs a CSP change or a script. An EMBEDDED
- * scheduler would: that means `frame-src` and `script-src` in vercel.json
- * first (CLAUDE.md, "The CSP is two layers").
+ * once one exists: a plain navigation, so it needs no CSP change or script.
+ * EMPTY UNTIL IT EXISTS, and then "Get your audit" falls back to the form on
+ * /contact (2026-11-30), with "Start the audit" already chosen (`#audit`).
+ * Filling it is the whole launch swap: every button reads AUDIT_HREF.
  *
- * EMPTY UNTIL THEY EXIST, and an empty one falls back to the form on
- * /contact (2026-11-30), which opens with the matching option already chosen:
- * `#audit` picks "Start the audit", `#call` picks "Book a call". The request
- * lands in the leads queue and we reply by email. Filling either one is the
- * whole launch swap: every button on the site reads AUDIT_HREF and CALL_HREF,
- * never these, and /contact then offers the link beside its form.
+ * A call is BOOKED ON THE PAGE (2026-12-04, Josh: "if they just enter an email
+ * and then I have to email them to schedule the meeting, there will be a lower
+ * conversion rate ... an embedded booking link may be better"). CAL_LINK is
+ * the Cal.com event, "<user>/<event>" (cal.com/<user>/<event>); /contact
+ * embeds it, themed to the night (CalEmbed), so "Book a call" always lands
+ * on /contact/#call and the visitor picks a real time there. The embed is the
+ * one third-party script on the site: vercel.json allows CAL_ORIGIN in
+ * `script-src` and Cal's hosts in `frame-src`, and /privacy names Cal.com
+ * while CAL_LINK is set.
+ *
+ * EMPTY UNTIL THE EVENT EXISTS, and then the call falls back to the request
+ * form, which lands in the leads queue and we reply by email. Filling it is
+ * the whole swap: the page, the steps and /privacy all read it.
  */
 export const AUDIT_CHECKOUT_URL = "";
-export const BOOKING_URL = "";
+export const CAL_LINK = "";
+export const CAL_ORIGIN = "https://app.cal.com";
+export const CAL_EMBED_SCRIPT = `${CAL_ORIGIN}/embed/embed.js`;
+/** The booking page itself, for the no-JavaScript line and the confirmation. */
+export const BOOKING_URL = CAL_LINK ? `https://cal.com/${CAL_LINK}` : "";
 export const AUDIT_HREF = AUDIT_CHECKOUT_URL || "/contact/#audit";
-export const CALL_HREF = BOOKING_URL || "/contact/#call";
+export const CALL_HREF = "/contact/#call";
 
 /** The two button labels. Short enough for the header pill at 390px. */
 export const AUDIT_CTA = "Get your audit";

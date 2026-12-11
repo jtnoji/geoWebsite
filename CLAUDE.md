@@ -3,8 +3,10 @@
 Marketing website for the GEO measurement service (Sable). Goal: get visitors
 to **pay for the Full AI Visibility Audit or book a call** (conversion
 redesign, 2026-11-29, Josh). Both buttons read their destinations from
-`AUDIT_HREF` / `CALL_HREF` in `lib/site.ts`, which fall back to /contact until a
-Stripe Payment Link and a booking page exist. `/free-check` (feeds the teaser
+`AUDIT_HREF` / `CALL_HREF` in `lib/site.ts`. "Get your audit" falls back to
+/contact until a Stripe Payment Link exists. "Book a call" always lands on
+/contact, where the call is booked in an embedded Cal.com calendar once
+`CAL_LINK` is set (2026-12-04) and requested by form until then. `/free-check` (feeds the teaser
 pipeline in `geoPromptRunner`) is now the quiet fallback, not the primary CTA.
 Founders: Abhi (technical), Josh (sales/clients).
 
@@ -107,8 +109,8 @@ that fails its own audit.
 HeroReport, AnswerDemo, FindingsTour, RunPanel, AnswerField, RunStrip, StepNotes,
 FounderCards, Icon, Eyebrow, StatTile, FindingsPanel, StageTabs,
 HonestyBlock, FaqSection, ReportTour, ReportSections, ReportPages, FreeCheckForm,
-ContactForm, and the render-nothing islands BarFill, StageAutoplay and
-AccordionClose)
+ContactForm, CalEmbed, and the render-nothing islands BarFill, StageAutoplay,
+AccordionClose and ContactIntent)
 · `lib/`
 (`site.ts` brand/NAP/pricing constants, `home.ts` home copy, `offers.ts`
 tiers, `contact.ts` /contact's choices and its row in the queue, `leads.ts`
@@ -124,7 +126,8 @@ visual.spec.ts, security.spec.ts, motion.spec.ts) · `public/`.
   of copy and every JSON-LD block must exist in the raw exported HTML with
   JavaScript disabled.
 - **`'use client'` is allowed only for interactivity islands** (FreeCheckForm
-  and ContactForm submit state, mobile nav toggle). Content-bearing components are server
+  and ContactForm submit state, mobile nav toggle, CalEmbed's calendar loader,
+  ContactIntent's hash-to-tab). Content-bearing components are server
   components, always. If a component renders copy, headings, or schema, it
   cannot be a client component.
 - **`lib/site.ts` is the single source of truth** for brand name, domain, NAP,
@@ -160,10 +163,17 @@ visual.spec.ts, security.spec.ts, motion.spec.ts) · `public/`.
   numbers anywhere on the site.
 - **The conversion buttons are links, never islands.** "Get your audit" and
   "Book a call" (`ActionPair`, the header pair) are plain navigations to
-  `AUDIT_HREF` / `CALL_HREF`, so the sale works with JavaScript off and needs no
-  CSP change: a Stripe Payment Link or a Cal.com page is a navigation, not a
-  fetch. An EMBEDDED checkout or scheduler would need `frame-src` /
-  `script-src` in vercel.json first. The fold took a domain through a plain GET
+  `AUDIT_HREF` / `CALL_HREF`, so the buttons work with JavaScript off: a Stripe
+  Payment Link is a navigation, not a fetch. **The call's calendar is embedded
+  on /contact** (2026-12-04, Josh: "an embedded booking link may be better"):
+  `CalEmbed` loads Cal.com's inline booker for `CAL_LINK`, themed to the night
+  and set into the page with no box. It is the one third-party script on the
+  site, so vercel.json allows `https://app.cal.com` in `script-src`, Cal's
+  three hosts in `frame-src` and `https://cal.com` in `font-src` (its loader's
+  font, which WebKit otherwise refuses with a console error); `connect-src`
+  is unchanged. Cal's loader is module code in the island, never its pasted
+  inline snippet, so `ALLOWED_INLINE` is unchanged. An EMBEDDED checkout would
+  need the same care first. The fold took a domain through a plain GET
   form to `/free-check/?site=…` until 2026-11-29; the free-check form still
   prefills from `?site=`, and if a domain field ever returns to the fold it
   stays a GET form, not client JavaScript.
@@ -233,6 +243,10 @@ visual.spec.ts, security.spec.ts, motion.spec.ts) · `public/`.
   hash-only. The meta policy is DERIVED from `vercel.json`; never write it out
   twice. **Adding any third-party script or fetch destination means editing
   `connect-src`/`script-src` in `vercel.json` first, or it silently fails.**
+  The derivation keeps any plain https origin in the header's `script-src`
+  beside the hashes (Cal.com's, since 2026-12-04; until then it kept only
+  `'self'`, which would have blocked an allowed script on every page), and
+  fails the build on any other source there, such as a wildcard.
 - **Markdown is untrusted input, not documentation.** `content/learn/*.md` is
   production copy served to GPTBot, ClaudeBot, PerplexityBot and CCBot, and
   anyone with commit access can edit it. `marked` does NOT sanitize: by default
@@ -946,7 +960,7 @@ Methodology caveats ship next to the chart, not behind a link.
 **Recurring components** (in `components/`, reuse — never fork): Plume / Lockup
 · Eyebrow (the sentence-case capsule over a head, only where it adds
 something) · Chip (`solid` | `outline` | `sky`) · Scenery (a generated sky;
-on no page since the Attio and Profound pass) · RunStrip (the five-run marker) · Icon (ten line icons,
+on no page since the Attio and Profound pass) · RunStrip (the five-run marker) · Icon (fourteen line icons,
 drawn here, no library) · ArtifactCard (a card with a deep-night mono header strip) ·
 SamplingCard · FindingsPanel (a titled panel of finding rows, each with a bar
 or a note and a status chip) · StatTile (the figure on top, the sentence
@@ -1011,10 +1025,18 @@ times then it feels nicer") a sheet was 558 by 722 from 1440 up, so a whole
 page fitted a laptop screen, but its lede rendered at 10.7px. Never shrink
 the sheet to fit the screen again without asking. The notes keep at least
 245px beside it (1280px is the tightest case).
-/contact only: `ContactForm`
-(2026-11-30: three choices as heel-shaped radios, three fields and a note,
-the choice read from `#audit` / `#call` after hydration and from same-page
-link clicks, since Next moves the hash with pushState). Home copy lives in
+/contact only (rebuilt 2026-12-04, website-plan §6 "Book a call on the
+page"): three plain tabs (Book a call, Start the audit, Ask a question),
+radio inputs in their labels that switch three panels with `:has()`, the
+console's pattern, so every panel's copy is in the raw HTML; each panel is
+what the choice is on the left and the way to do it on the right, nothing
+boxed. `ContactForm` (one per choice, its field ids prefixed with the choice,
+fields on the page as soft fills, `FIELD_ON_PAGE_CLASS`), `CalEmbed` (the
+call's Cal.com calendar while `CAL_LINK` is set; the call's form until then)
+and `ContactIntent` (behavior only: checks the tab `#call`, `#audit` or
+`#question` asks for, after hydration and on same-page link clicks, since Next
+moves the hash with pushState). The heel-shaped choice tiles and the card of
+2026-11-30 went with it (Josh: "It looks terrible and weird"). Home copy lives in
 `lib/home.ts`, tier copy in `lib/offers.ts` and the contact choices in
 `lib/contact.ts`, never in the page.
 

@@ -1,8 +1,8 @@
 /**
  * The small line icons over the feature columns and the showcase titles (the
  * Giga rework, 2026-11-29). Drawn here rather than pulled from an icon
- * library: there are ten of them, and a dependency for ten paths is the
- * heavy-dependency smell CLAUDE.md warns about.
+ * library: there are fourteen of them, and a dependency for a handful of
+ * paths is the heavy-dependency smell CLAUDE.md warns about.
  *
  * Icons take their colour from the text beside them (currentColor), and are
  * always decorative: the title next to one carries the meaning.
@@ -30,6 +30,13 @@ const PATHS = {
   call: "M6.75 3.5h-2a1 1 0 0 0-1 1.1c.55 6.3 5.35 11.1 11.65 11.65a1 1 0 0 0 1.1-1v-2l-3-1.5-1.5 1.5a9 9 0 0 1-4.25-4.25L9.25 7.5Z",
   people:
     "M10 9.25a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM4.25 17c.55-3.3 2.9-5.1 5.75-5.1s5.2 1.8 5.75 5.1",
+  /* The facts beside each choice on /contact (2026-12-04): how long, how,
+     where the time is read from, and the reply by email. */
+  clock: "M10 16.75a6.75 6.75 0 1 0 0-13.5 6.75 6.75 0 0 0 0 13.5ZM10 6.5V10l2.5 1.5",
+  video: "M4.25 5.75h7a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5v-5.5a1.5 1.5 0 0 1 1.5-1.5ZM12.75 9l4.5-2.5v7l-4.5-2.5",
+  globe:
+    "M10 16.75a6.75 6.75 0 1 0 0-13.5 6.75 6.75 0 0 0 0 13.5ZM3.25 10h13.5M10 3.25c1.9 1.85 2.85 4.1 2.85 6.75S11.9 14.9 10 16.75C8.1 14.9 7.15 12.65 7.15 10S8.1 5.1 10 3.25Z",
+  mail: "M4.75 5h10.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H4.75a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4.75 5ZM3.75 6l6.25 4.75L16.25 6",
 } as const;
 
 export type IconName = keyof typeof PATHS;

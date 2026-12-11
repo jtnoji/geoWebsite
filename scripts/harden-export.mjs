@@ -119,7 +119,25 @@ function headerCsp() {
   return csp;
 }
 
-/** Header CSP -> meta CSP: swap script-src's 'unsafe-inline' for this page's hashes. */
+/**
+ * Header CSP -> meta CSP: swap script-src's 'unsafe-inline' for this page's
+ * hashes. Any https host the header allows (Cal.com's embed script, since
+ * 2026-12-04) is kept: dropping it here would block that script on every page
+ * while the header still allowed it, which is the silent failure CLAUDE.md
+ * warns about. Only a plain https origin passes; a keyword or a wildcard in
+ * the header's script-src fails the build rather than reach the meta copy.
+ */
+function scriptHosts(directive) {
+  const sources = directive.split(/\s+/).slice(1);
+  const hosts = sources.filter((s) => s !== "'self'" && s !== "'unsafe-inline'");
+  for (const host of hosts) {
+    if (!/^https:\/\/[a-z0-9.-]+$/i.test(host)) {
+      throw new Error(`vercel.json script-src carries "${host}"; only plain https origins may pass to the meta CSP`);
+    }
+  }
+  return hosts;
+}
+
 function metaCsp(headerPolicy, hashes) {
   return headerPolicy
     .split(";")
@@ -128,7 +146,7 @@ function metaCsp(headerPolicy, hashes) {
     .filter((directive) => !META_INVALID.has(directive.split(/\s+/)[0]))
     .map((directive) =>
       directive.startsWith("script-src ")
-        ? `script-src 'self' ${hashes.map((h) => `'sha256-${h}'`).join(" ")}`
+        ? ["script-src 'self'", ...scriptHosts(directive), ...hashes.map((h) => `'sha256-${h}'`)].join(" ")
         : directive
     )
     .join("; ");

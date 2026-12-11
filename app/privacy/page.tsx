@@ -4,7 +4,7 @@ import FaqSection from "@/components/FaqSection";
 import PageSchema from "@/components/PageSchema";
 import { HEAD_SPLIT, SECTION } from "@/lib/layout";
 import { crumb, type Faq } from "@/lib/schema";
-import { BRAND, EMAIL, NAP } from "@/lib/site";
+import { BRAND, CAL_LINK, EMAIL, NAP } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -29,6 +29,11 @@ export const metadata: Metadata = pageMeta({
  *     details" names three companies and `connect-src` still names one
  *   - no cookie, localStorage or sessionStorage use anywhere in the source
  *   - fonts are self-hosted by next/font, so there is no font CDN request
+ *   - while CAL_LINK is set (2026-12-04), /contact embeds Cal.com's booking
+ *     calendar: its script and frame are the only third-party loads on the
+ *     site (vercel.json `script-src`/`frame-src`), and a booking goes to
+ *     Cal.com, not to Supabase. The answers that name Cal.com read CAL_LINK,
+ *     so they appear and disappear with the calendar
  *
  * The two RETENTION values below are business commitments, not observations.
  * They are the only numbers here that are not derived from the code, so they
@@ -50,6 +55,15 @@ const POLICY: Faq[] = [
     answer:
       "Three things you type, and a note if you add one: your business name, your website and your email address. We also store which option you picked.",
   },
+  ...(CAL_LINK
+    ? [
+        {
+          question: "What happens when I book a call?",
+          answer:
+            "The calendar on our contact page is Cal.com's. When you pick a time, Cal.com takes your name, your email and anything you add, sends you the invite, and puts the call in our calendar. What Cal.com stores is set out in its own privacy policy.",
+        },
+      ]
+    : []),
   {
     question: "Is anything collected that I did not type?",
     answer:
@@ -67,8 +81,11 @@ const POLICY: Faq[] = [
   },
   {
     question: "Does this site use cookies or trackers?",
-    answer:
-      "No cookies, and nothing that follows you from site to site. We count page views with Vercel Web Analytics, which stores no identifier on your device and builds no profile of you. Its script and our fonts are both served from our own domain, so loading a page contacts nobody else.",
+    answer: `No cookies, and nothing that follows you from site to site. We count page views with Vercel Web Analytics, which stores no identifier on your device and builds no profile of you. Its script and our fonts are both served from our own domain, so loading a page contacts nobody else${
+      CAL_LINK
+        ? ", apart from the contact page. Its booking calendar loads from Cal.com and follows Cal.com's own privacy policy."
+        : "."
+    }`,
   },
   {
     // Accurate as of the crawler-log build (scaffold.md 6c): the panel on
@@ -88,7 +105,9 @@ const POLICY: Faq[] = [
     // this data gets named here in the same commit that adds it.
     question: "Who else can see my details?",
     answer:
-      "Three companies, all acting as our infrastructure: Vercel hosts the site and counts page views, Supabase stores your submission, and Resend delivers the email that tells us your check or message arrived. We do not sell your details, share them with advertisers, or add you to a marketing list.",
+      CAL_LINK
+        ? "Four companies, all acting as our infrastructure: Vercel hosts the site and counts page views, Supabase stores your submission, Resend delivers the email that tells us your check or message arrived, and Cal.com books a call you pick a time for. We do not sell your details, share them with advertisers, or add you to a marketing list."
+        : "Three companies, all acting as our infrastructure: Vercel hosts the site and counts page views, Supabase stores your submission, and Resend delivers the email that tells us your check or message arrived. We do not sell your details, share them with advertisers, or add you to a marketing list.",
   },
   {
     question: "How long do you keep it?",
