@@ -84,7 +84,7 @@ export const INTENTS: readonly Option[] = [
     id: "call",
     label: "Book a call",
     heading: `${CALL_LENGTH} call`,
-    blurb: "With a founder, about your business and the audit. Bring your questions.",
+    blurb: "With a founder, about your business and the audit.",
     facts: CALL_FACTS,
     submit: "Request a call",
     noteLabel: "Anything we should know?",
@@ -198,11 +198,14 @@ export const AUDIT_ORDER = {
   talk: "Talk to us first",
   finePrint:
     "Secure payment by Stripe. We review your site before we start, and if the audit can't help you, we refund you in full.",
-  invoice: "Need an invoice instead? Request one",
+  /* Plain labels, not questions: the page had five question lead-ins ("Want
+     to talk first?", "Need an invoice instead?" ...), the stock CTA shape
+     (website-plan §6, "The tells pass", 2026-12-10). */
+  invoice: "Pay by invoice instead",
   /* Until a checkout exists, the form is the way to buy. */
   invoiceNote: "We email the invoice and the fact-sheet template within one business day.",
-  talkLead: "Want to talk first?",
-  talkLink: "Book a call",
+  talkLead: "To talk it through first,",
+  talkLink: "book a call",
 } as const;
 
 /**
@@ -225,8 +228,8 @@ export const CALL_BOOKED = {
   report: { lead: "Skim", link: "the sample report", rest: ", so you know what the audit covers." },
   questions: "Note two or three questions your customers ask AI about businesses like yours.",
   sure: {
-    lead: "Already sure?",
-    link: "Start the audit now",
+    lead: "If you're already sure, you can",
+    link: "start the audit now",
     rest: ", and we'll use the call to walk through your fact sheet.",
   },
 } as const;
@@ -239,8 +242,9 @@ export const CALL_BOOKED = {
  */
 export const PAID = {
   eyebrow: "Payment received",
-  heading: "Here's what happens next",
-  lede: "Your receipt is on its way from Stripe. The rest takes about 30 minutes of your time.",
+  heading: "What happens next",
+  /* The receipt is the first step's line, so the lede does not say it too. */
+  lede: "From here, the audit takes about 30 minutes of your time.",
   paid: { name: "Paid", when: "Today", body: "Your receipt comes from Stripe. Keep it for your records." },
   when: {
     facts: "Within one business day",
@@ -250,12 +254,12 @@ export const PAID = {
   walkBody:
     "We email the PDF with a link to book your walkthrough call, then take you through the report and the ranked fix list.",
   factSheet: {
-    heading: "Have a fact sheet or a price list?",
-    lead: "Send it to",
-    rest: "and accuracy scoring gets sharper.",
+    heading: "Send us a fact sheet or a price list",
+    lead: "Email it to",
+    rest: "and we'll check every answer against it.",
   },
   talk: {
-    heading: "Want to talk before we start?",
-    body: `Book a ${CALL_LENGTH} call with a founder. Bring your questions.`,
+    heading: "Talk to us before we start",
+    body: `Book a ${CALL_LENGTH} call with a founder.`,
   },
 } as const;

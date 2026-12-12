@@ -12,7 +12,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "About: the two founders behind Sable",
-  description: `Two founders in ${NAP.city}, ${NAP.region}. One built the measurement platform, one works with every client. We measure, we do the work, and we sell no guarantees.`,
+  description: `Two founders in ${NAP.city}, ${NAP.region}. One built the measurement platform, and the other works with every client from the first call to the walkthrough.`,
   path: "/about/",
 });
 
@@ -54,20 +54,19 @@ export default function About() {
               We measure first, then we do the work
             </h1>
             <p className="mt-6 max-w-[54ch] text-[16.5px] leading-[1.7] text-ink-soft">
-              {BRAND} is a small team working on one problem: getting businesses
-              named in the answers their customers read. We run the same query
-              set every month, publish what moved, and implement the fixes
-              ourselves when you want us to.
+              {BRAND} measures how AI engines answer your customers, and
+              whether they name your business. When you want us to, we also
+              make the fixes and re-run the same questions each month.
             </p>
             <p className="mt-5 max-w-[54ch] text-[16.5px] leading-[1.7] text-ink-soft">
-              Before you buy, you can read an{" "}
+              Before you buy, you can read every page of an{" "}
               <Link
                 href="/sample-report/"
                 className="border-b border-ink/30 font-semibold text-ink transition-colors hover:border-ink"
               >
                 example report
               </Link>
-              , every page of it.
+              .
             </p>
             <div className="mt-8 flex flex-col items-start gap-2.5">
               <a
@@ -85,7 +84,7 @@ export default function About() {
           <div className="min-w-0 rounded-[16px] bg-paper-dim p-7 text-ink sm:p-8">
             <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">Book a call</h2>
             <p className="mt-3 text-[15px] leading-[1.65] text-ink-soft">
-              {`A ${CALL_LENGTH} call with a founder about your business and the audit. Bring your questions.`}
+              {`A ${CALL_LENGTH} call with a founder about your business and the audit.`}
             </p>
             <dl className="mt-6 flex flex-col gap-[18px]">
               <div>

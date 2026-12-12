@@ -10,7 +10,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: OFFER_TITLE,
   description:
-    "Tell us who you are. We run real customer questions through ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews, then email a short report.",
+    "We run customer questions for your business through ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews, then email you a short report.",
   path: "/free-check/",
 });
 
@@ -45,9 +45,9 @@ export default function FreeCheck() {
           What does AI say when customers ask about businesses like yours?
         </h1>
         <p className="mt-5 max-w-[52ch] text-[16px] leading-[1.7] text-ink-soft">
-          We&rsquo;ll run real customer questions through ChatGPT, Claude, Gemini,
-          Perplexity and Google AI Overviews, then email you a short report. Free,
-          no call required.
+          We&rsquo;ll run customer questions for your business through ChatGPT,
+          Claude, Gemini, Perplexity and Google AI Overviews, then email you a
+          short report. It&rsquo;s free, and you don&rsquo;t need a call.
         </p>
       </div>
 

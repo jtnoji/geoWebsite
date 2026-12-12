@@ -25,7 +25,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: "How it works: our AI visibility methodology",
   description:
-    "Which engines we measure, why every question runs five times, how answers are judged, and how we implement the fixes. The whole protocol, in public.",
+    "Which engines we measure, why every question runs five times, how each answer is graded, and how we make the fixes.",
   path: "/how-it-works/",
 });
 
@@ -39,30 +39,33 @@ export const metadata: Metadata = pageMeta({
  */
 
 /** The console's four stages, as the design writes them, each with the card
-    that shows its work (components/ConsoleCards, Josh, 2026-09-14). */
+    that shows its work (components/ConsoleCards, Josh, 2026-09-14). The
+    bodies lost their punchlines on 2026-12-10 (website-plan §6, "The tells
+    pass"), and Track lost "You see what each change did.", a causal claim
+    the reporting standard never makes. */
 const STAGES: readonly Stage[] = [
   {
     label: "Measure",
     title: "We ask what your customers ask.",
-    body: "Real buying questions for your category, run across ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews, five times each. Answers move run to run, so a single screenshot tells you nothing.",
+    body: "The questions buyers in your category ask, run five times each on ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews. Answers change from run to run, so we report a rate.",
     card: <QuestionsCard />,
   },
   {
     label: "Diagnose",
     title: "We find what keeps you out.",
-    body: "Every answer is traced back to the sources behind it. Crawler access, missing structure, thin category pages and the third-party sites doing the deciding.",
+    body: "We trace every answer to the sources behind it, and check crawler access, page structure, thin category pages and the third-party sites the engines cite.",
     card: <FindingsCard />,
   },
   {
     label: "Improve",
     title: "We work the roadmap.",
-    body: "Fixes on your site and off it, in the order the evidence ranks them. You can take the roadmap and run it yourself, or we implement it.",
+    body: "The fixes go in the order the evidence ranks them, on your site and off it. You can run the list yourself, or we do the work.",
     card: <FixesCard />,
   },
   {
     label: "Track",
     title: "We re-run the same query set.",
-    body: "Before and after rates on identical questions, plus any new competitors and sources that entered the answer. You see what each change did.",
+    body: "The report sets the new rates beside the old ones on identical questions, and lists any new competitors or sources in the answers.",
     card: <RerunCard />,
   },
 ];
@@ -74,37 +77,40 @@ const STAGES: readonly Stage[] = [
  * matches the rendered copy exactly.
  */
 const SECTIONS = [
+  /* 2026-12-10 (website-plan §6, "The tells pass"): the bolds carry facts,
+     never the punchline ("apples to apples", "a single fetch is a coin
+     flip" were the bolded phrases), and the heads say what each section is. */
   {
     id: "s1",
     label: "1. The query set",
     heading: "The questions your customers ask",
-    body: 'Real phrasings from across the funnel: cost, comparison, "is this agency worth it." Locked per cycle, so every before and after is apples to apples.',
-    bolds: ['"is this agency worth it."', "apples to apples"],
+    body: 'Phrasings from across the funnel: cost, comparison, "is this agency worth it." The set is locked for the cycle, so before and after compare the same questions.',
+    bolds: ['"is this agency worth it."', "locked for the cycle"],
   },
   {
     id: "s2",
     label: "2. Sampling",
     heading: "Why every question runs five times",
-    body: 'AI answers change between runs, so a single fetch is a coin flip. We run every query 5× per engine and report the rate. A single-run "AI rank" is noise.',
-    bolds: ["a single fetch is a coin flip", "5× per engine"],
+    body: "AI answers change between runs, so one run cannot tell you how often you are named. We run every query 5× per engine and report the rate.",
+    bolds: ["5× per engine"],
   },
   {
     id: "s3",
     label: "3. Judging",
-    heading: "Every answer graded against ground truth",
-    body: `Each answer is judged against a fact sheet you approve: are you present, prominent and accurate? If AI says you only run paid ads when you run full-funnel, that error becomes a finding on your fix list.`,
-    bolds: ["a fact sheet you approve", "accurate?"],
+    heading: "How each answer is graded",
+    body: "Each answer is graded for presence, prominence and accuracy against a fact sheet you approve. If AI says you only run paid ads when you run full-funnel, that error becomes a finding on your fix list.",
+    bolds: ["a fact sheet you approve"],
   },
   {
     id: "s4",
     label: "4. The report and the work",
-    heading: "Numbers first, then the roadmap, then the work",
-    body: "Rates by engine and question type, the queries you're losing, who's named in your place, and a fix list ranked by what the evidence says moves answers. On the ongoing tier we implement that list and run the whole protocol again, so you can see what each change did.",
-    bolds: ["the queries you're losing", "we implement that list"],
+    heading: "A fix list ranked by the evidence",
+    body: "The report gives rates by engine and question type, the queries you're losing, and who is named in your place. On an Ongoing GEO plan we work the fix list, then run the whole protocol again to measure what changed.",
+    bolds: ["the queries you're losing", "we work the fix list"],
   },
   {
     id: "s5",
-    label: "5. The fine print, up front",
+    label: "5. Limits",
     heading: HONESTY_COPY.heading,
     body: HONESTY_COPY.body,
     bolds: [],
@@ -130,7 +136,7 @@ const DELIVERABLES = [
   { title: "Mention rates", desc: "per engine and per question type" },
   { title: "Losing queries", desc: "where a rival is named and you are missing" },
   { title: "Source map", desc: "the sites AI cites, and where you're missing" },
-  { title: "Roadmap", desc: "prioritized, evidence-ranked fixes" },
+  { title: "Fix list", desc: "fixes ranked by the evidence" },
 ] as const;
 
 function BodyWithBolds({ body, bolds }: { body: string; bolds: readonly string[] }) {
@@ -256,8 +262,10 @@ export default function HowItWorks() {
           className={`${SECTION_X} flex flex-col items-center pb-[clamp(40px,4.4vw,63px)] pt-[clamp(36px,4.4vw,63px)] text-center`}
         >
           <Eyebrow>{`How ${BRAND} works`}</Eyebrow>
+          {/* It said "One system, running on a schedule", which named no
+              part of the method (2026-12-10, "The tells pass"). */}
           <h1 className={`display display-light ${EYEBROW_GAP} max-w-[16ch] text-[clamp(40px,4.06vw,52px)] leading-[1.03] text-ink text-balance`}>
-            One system, running on a schedule
+            Four stages, repeated every month
           </h1>
         </div>
         {/* The console in a well (the Attio and Profound pass, 2026-12-03;
@@ -276,14 +284,13 @@ export default function HowItWorks() {
         <div className={`${SECTION_X} ${HEAD_SPLIT} pt-16 md:pt-[100px]`}>
           <div className="min-w-0">
             <h2 className={`display max-w-[18ch] text-[clamp(32px,3.12vw,40px)] leading-[1.06] text-ink text-pretty`}>
-              Measurement you can inspect.
+              How we measure
             </h2>
           </div>
           <p
             className="max-w-[56ch] text-[16.5px] leading-[1.7] text-ink-soft"
           >
-            What we run, how often, and how every answer is judged, published
-            so you can check it.
+            The method behind every number in the report, one part at a time.
           </p>
         </div>
 

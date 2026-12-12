@@ -287,8 +287,8 @@ export default function ContactForm({ intent }: { intent: Intent }) {
 
       {/* Notice at the point of collection, as on /free-check. */}
       <p className="mt-4 text-xs leading-5 text-ink-faint">
-        We use these details only to reply to you. No marketing list, no
-        cookies, nothing sold.{" "}
+        We use these details only to reply to you. We don&rsquo;t sell them or
+        add you to a marketing list.{" "}
         <Link href="/privacy/" className="font-semibold text-ink-soft hover:text-accent">
           How we handle your data
         </Link>

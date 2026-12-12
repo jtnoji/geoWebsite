@@ -28,7 +28,7 @@ const FAQS: Faq[] = [
   {
     question: "Do you do the fixes too?",
     answer:
-      "Yes, on the ongoing tier. We implement the roadmap on your site and off it, then re-measure so you can see what each change did. It's the newest part of what we do and we're booking our first implementation clients now. If you'd rather your own web team execute, every fix is written so a competent developer can pick it up.",
+      "Yes, on the ongoing tier. We work the fix list on your site and off it, then re-run the audit to measure what changed. It's the newest part of what we do, and we're booking our first implementation clients now. If your own web team would rather do the work, every fix is written so a developer can pick it up.",
   },
   {
     question: "How long until AI answers change?",
@@ -57,7 +57,7 @@ export default function Pricing() {
         data={service({
           name: "Ongoing GEO",
           description:
-            "Recurring generative engine optimization: we implement the audit's prioritized fixes on-site and off-site, then re-run the audit to measure what each change did, reporting before and after mention rates, new competitors, and new sources.",
+            "Recurring generative engine optimization: we work the audit's ranked fixes on-site and off-site, then re-run the audit and report before and after mention rates, new competitors and new sources.",
         })}
       />
 

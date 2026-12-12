@@ -70,7 +70,7 @@ export const PAGES: PageSpec[] = [
     path: "/sample-report/",
     mustContain: [
       "The whole report", // the Sable head (2026-09-14)
-      "The prioritized fix list",
+      "The ranked fix list", // "prioritized" until the tells pass (2026-12-10)
       "mention rate", // a page's machine line is lowercase mono
       /* Deep in the report: proves the whole report ships as text, not as a
          picture of a report (2026-09-16), every page and every note of it,
@@ -84,7 +84,9 @@ export const PAGES: PageSpec[] = [
   {
     path: "/how-it-works/",
     mustContain: [
-      "One system, running on", // the Sable hero (2026-09-14)
+      /* The hero, "One system, running on a schedule" from the Sable design
+         (2026-09-14) until the tells pass (2026-12-10). */
+      "Four stages, repeated every month",
       "Why every question runs five times",
       /* A stage that is not the default tab: it is hidden until chosen, so
          this proves every stage's copy ships in the raw HTML, not just the
@@ -113,7 +115,7 @@ export const PAGES: PageSpec[] = [
        nobody notices going dark to crawlers. */
     path: "/faq/",
     mustContain: [
-      "The questions we get, answered directly.",
+      "The questions we get about AI visibility", // "answered directly" until 2026-12-10
       "Can you guarantee ChatGPT will recommend me?",
       "No, and neither can anyone else.",
     ],

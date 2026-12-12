@@ -250,7 +250,10 @@ export const SAMPLE_CITATIONS: {
     { domain: "foundersforum.com", type: "Community", citations: 301, answers: 268 },
     { domain: "citylist.com", type: "Directory", citations: 254, answers: 243 },
     { domain: "agencyrank.com", type: "Editorial", citations: 188, answers: 181 },
-    { domain: "yourdomain.com", type: "Brand-owned", citations: 71, answers: 71, you: true },
+    /* The client's own site, named in words: "yourdomain.com" read as an
+       unfilled template, the "[Client]" tell (2026-12-10, "The tells pass"),
+       and a made-up domain could belong to someone real. */
+    { domain: `${SAMPLE_CLIENT}'s site`, type: "Brand-owned", citations: 71, answers: 71, you: true },
   ],
 } as const;
 
@@ -314,7 +317,7 @@ export const SAMPLE_EXCERPTS = [
     question: "how do we get more qualified pipeline",
     type: "problem-aware",
     text: "Tighten the ICP first, then run a small paid test against two segments and measure meetings booked rather than clicks. Most teams also need a clearer comparison page before outbound converts.",
-    note: "No agency named in this answer at all.",
+    note: "No agency is named in this answer.",
     cited: "foundersforum.com, industrypub.com",
   },
   {
@@ -387,7 +390,7 @@ export const SAMPLE_METHOD = [
   },
   {
     term: "Share of model",
-    value: "The business's share of every brand mention across the same answers.",
+    value: "The business's share of all brand mentions across the same answers.",
   },
   {
     term: "Finding",

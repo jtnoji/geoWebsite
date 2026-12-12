@@ -11,7 +11,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: "Our score: we audited our own website",
   description:
-    "The Cat 1–6 audit we sell, run against this site, published and dated.",
+    "The Cat 1–6 site checks from the audit we sell, run against this website, with the result of each.",
   path: "/our-score/",
 });
 
@@ -88,8 +88,8 @@ export default function OurScore() {
           <div className="min-w-0">
             <p className="max-w-[60ch] text-[16px] leading-[1.7] text-ink-soft">
               A company selling AI visibility audits should pass its own. Below
-              are the Cat 1–6 results for this site: same rubric, same checks,
-              published and dated. Mention-rate tracking for {BRAND}{" "}queries
+              are the Cat 1–6 results for this site, from the rubric and checks
+              we run for clients. Mention-rate tracking for {BRAND}{" "}queries
               starts at launch and gets published here too.
             </p>
             {AUDIT_DATE && (

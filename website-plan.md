@@ -122,8 +122,9 @@ its own ground, blended over about a screen (§6, "A ground per act").
    drawn).
 
 4. **What our audit tells you**, as **the findings tour** (2026-12-04):
-   "Built from the questions your customers ask. Every number is a rate
-   from repeated runs, with the count beside it." and "Read a full sample
+   "The audit starts from the questions your customers ask. Every number is
+   a rate from repeated runs, with the count beside it." (worded so since
+   the tells pass, §6, 2026-12-10) and "Read a full sample
    report", then the six findings as tabs, each beside the sample report's
    own page that answers it, and last "A ranked fix list, walked through on
    a call" beside the fix list. It steps through them on its own until the
@@ -183,10 +184,13 @@ its own ground, blended over about a screen (§6, "A ground per act").
    unrolls as it opens. The ninth (2026-12-03), "How is this different from a
    free AI visibility scan?", answers the competitors' free "audits".
 
-10. **The close**: "See what AI tells your customers about you." /
-    "One audit, five engines, and a fix list you keep. $1,197, one-time." and
-    the pair, then the footer, which the page fades into: a band across the
-    whole page, under the "Sable" wordmark and the dawn's glow.
+10. **The close**: "See what AI tells your customers about you." / the
+    line every page closes on, "The Full AI Visibility Audit ends with a
+    walkthrough call. If you're not sure it fits, book a 20-minute call
+    first.", the pair and "$1,197 one-time, with no retainer." (§6, "The
+    tells pass", 2026-12-10; it was "One audit, five engines, and a fix list
+    you keep."), then the footer, which the page fades into: a band across
+    the whole page, under the "Sable" wordmark and the dawn's glow.
 
 No turnaround time is stated anywhere on the page: none has been decided, and
 the site does not invent operational promises.
@@ -241,7 +245,10 @@ before it went navy the same day), the illustrative
 cycle's report is a white PDF, cover to fix list, twelve US Letter pages,
 each with its notes in the margins. The scroll is native. The close became
 the audit-or-call band with the conversion redesign. Decisions in §6, "The
-sample report as one annotated document".
+sample report as one annotated document". Since the tells pass (§6,
+2026-12-10) the close is "Get this report for your business.", the fix
+list's note is "The ranked fix list", and the notes carry no self-vouching
+lines and one caveat each at most.
 
 ---
 
@@ -266,6 +273,13 @@ Transparency page = credibility page = GEO content. Question-form H2s throughout
   know you exist.
 - **Can you guarantee results?** No — and no one honest can. [Repeat the honesty
   block.]
+
+**As built, since the tells pass (§6, 2026-12-10):** the hero reads "Four
+stages, repeated every month" (it was "One system, running on a
+schedule"), the protocol's head "How we measure", and its five sections
+"The questions your customers ask", "Why every question runs five times",
+"How each answer is graded", "A fix list ranked by the evidence" and
+"What we won't promise", under the labels 1 to 5 ("5. Limits").
 
 ---
 
@@ -367,9 +381,9 @@ a Sky line under the chosen one. Each tab shows a panel: what the choice is on
 the left, the way to do it on the right, nothing boxed.
 
 - **Book a call.** "20-minute call", "With a founder, about your business and
-  the audit. Bring your questions." Facts: 20 minutes · Video call, the link
-  comes with the invite · Times are in your time zone. "No time that suits
-  you? Email hello@… and we'll find one." On the right, Cal.com's calendar
+  the audit." Facts: 20 minutes · Video call, the link
+  comes with the invite · Times are in your time zone. "If no time suits
+  you, email hello@… and we'll find one." On the right, Cal.com's calendar
   (`CAL_LINK`), themed to the night. Until `CAL_LINK` is set the facts are
   20 minutes · We email you within one business day to set a time, and the
   right holds the request form ("Request a call").
@@ -377,16 +391,17 @@ the left, the way to do it on the right, nothing boxed.
   flows). On the left: "Full AI Visibility Audit", the price card's "Pay once
   and keep the report and the fix list, whether or not you work with us
   after." Facts: A PDF report and a walkthrough call · About 30 minutes of your
-  time. "Want to see it first? Read the sample report." On the right: "What's
+  time. "To see one first, read the sample report." On the right: "What's
   included", the price card's six lines with Sky checks, then a hairline and
   "Total $1,197 one-time". With a Stripe link (`AUDIT_CHECKOUT_URL`): **Pay
   $1,197 by card** beside an outlined **Talk to us first**, "Secure payment by
   Stripe. We review your site before we start, and if the audit can't help
-  you, we refund you in full.", and "Need an invoice instead? Request one"
-  folding the form. Until then: "We email the invoice and the fact-sheet
+  you, we refund you in full.", and "Pay by invoice instead" folding the
+  form. Until then: "We email the invoice and the fact-sheet
   template within one business day.", the form (Business name · Website ·
   Email · "Anything we should know? (optional)", **Request the audit**, "Or
-  email hello@…"), then "Want to talk first? Book a call".
+  email hello@…"), then "To talk it through first, book a call". (The
+  question lead-ins went in the tells pass, §6, 2026-12-10.)
 - **Ask a question.** "Ask a question". Fact: We reply by email within one
   business day. The same form, the note becoming "Your question" and
   required, then **Send my question**.
@@ -399,12 +414,12 @@ calendar, and the left side becomes "You're booked" ("The invite is in your
 inbox, with the video link. To move the call, use the link in the invite."),
 "Before the call" (Skim the sample report, so you know what the audit
 covers. · Note two or three questions your customers ask AI about businesses
-like yours.), and "Already sure? Start the audit now, and we'll use the call
-to walk through your fact sheet."
+like yours.), and "If you're already sure, you can start the audit now, and
+we'll use the call to walk through your fact sheet."
 
 **Under them:** the home's "How the audit works", its four steps (Start ·
 Approve the facts · We run it · Walk through it) in four columns, then
-"Prefer a first look before you buy? Run the free AI visibility check."
+"For a first look at no cost, run the free AI visibility check."
 
 ### Paid (/paid)
 
@@ -414,20 +429,20 @@ order, since a static page cannot check that anyone paid.
 
 > [ Payment received ]
 >
-> ## Here's what happens next
+> ## What happens next
 >
-> Your receipt is on its way from Stripe. The rest takes about 30 minutes of
-> your time.
+> From here, the audit takes about 30 minutes of your time.
 
 A line of four steps, the first done: Paid (Today: "Your receipt comes from
 Stripe. Keep it for your records.") · Approve the facts (Within one business
 day; the home's step) · We run it (the home's step, with the turnaround once
 decided) · Walk through it (When the report is ready: "We email the PDF with
 a link to book your walkthrough call, then take you through the report and
-the ranked fix list."). Beside it: "Have a fact sheet or a price list? Send it
-to hello@… and accuracy scoring gets sharper." and "Want to talk before we
-start? Book a 20-minute call with a founder. Bring your questions." with
-**Book a call**.
+the ranked fix list."). Beside it: "Send us a fact sheet or a price list" /
+"Email it to hello@… and we'll check every answer against it." and "Talk to
+us before we start" / "Book a 20-minute call with a founder." with **Book a
+call**. (Worded so since the tells pass, §6, 2026-12-10: the head was
+"Here's what happens next" and both side heads were questions.)
 
 ---
 
@@ -1717,6 +1732,91 @@ call bookings) so you know where the funnel leaks.
      neither sits on it as a block.
   4. No copy changed. Still offered: the other six, notably the dawn down
      the page and the stars.
+
+- **The tells pass (2026-12-10, Josh).** "Research telltale ai generated /
+  vibecoded text patterns and fix". Sources: Wikipedia's "Signs of AI
+  writing" (WikiProject AI Cleanup, with its tells sorted by model era), the
+  Zavus 2026 list (per-1,000-word counts, model against human, updated
+  November 2026), and four landing-page checklists (Sailop, Scalr, Hannah
+  O'Neill Marketing, Roast). What they agree on for late 2026: the 2023
+  words ("delve", "tapestry") and em dashes no longer mark AI text, and the
+  site had none. Current Claude copy has a different set, and plain short
+  sentences are now the models' own default:
+  - the 2026 words: "genuinely", "honestly", "plenty of", "roughly",
+    "prioritize", "matters"
+  - corrective framing: a caveat on every claim
+  - self-vouching
+  - colon reveals and punchline endings
+  - rhetorical Q&A and question-led calls to action
+  - negation triads
+  - stock phrases any competitor could use unchanged
+
+  The site had all of them, most in copy written since 2026-11-30. Every
+  page was read in full, then:
+  1. **Self-vouching went**: "honest measurement", "the only claim we can
+     stand behind" (the honesty block, now "We report what the runs show,
+     before and after the fixes. Every rate comes with its count, such as 3
+     of 5 runs."), "answered directly" and "Including the ones with answers
+     you may not want" (/faq), "nothing in it is held back", "in the same
+     plain language as the rest of the site" (/privacy), "Nothing here was
+     picked to flatter or alarm" and "so the rest of the report can be
+     argued with" (the sample report's notes).
+  2. **Punchlines went**: "The shortlist got smaller.", "You read what your
+     customers read.", "One run is a coin flip." and its twin "a single
+     fetch is a coin flip", "A single-run 'AI rank' is noise.", "A buried
+     answer might as well not exist.", "The game is no longer 'rank
+     higher.' It's 'make the shortlist at all.'" (an "isn't X, it's Y" the
+     2026-11-30 pass missed), "X is a measurement. Y is an anecdote."
+  3. **Questions as lead-ins went**, five on /contact alone: "Want us to do
+     the fixes? We can.", "Not ready to buy?", "Not sure yet?", "Something
+     else?", "Want to see it first?", "Want to talk first?", "Prefer a first
+     look before you buy?", "Already sure?", "Want yours?", and on /paid
+     "Here's what happens next" with two question heads. The visitor's own
+     questions in the FAQs stay: those are how people ask.
+  4. **Fragments and triads went**: "With a founder. No deck.", "Walkthrough
+     call included. No retainer.", "$1,197 one-time. No retainer required."
+     (the close on every page, now "$1,197 one-time, with no retainer."), "One
+     audit, five engines, and a fix list you keep.", and "No marketing list,
+     no cookies, nothing sold." under both forms (now "We don't sell them or
+     add you to a marketing list."). The /learn articles lost their "Very.",
+     "Three things.", "Four things, in order." and "By sampling." openers.
+  5. **Stock phrases and 2026 words went**: "where you stand" (six times),
+     "apples to apples", "The fine print, up front", "ground truth", "Bring
+     your questions" (three times), "actually" in two article titles,
+     "genuinely", "plenty of", "roughly" (now "about"), "prioritized" (now
+     "ranked", the site's word everywhere else), "buying journey".
+  6. **Causal claims went too** (the reporting standard, 1.8 §2.4): "You see
+     what each change did" and "so you can see what each change did" now
+     say the re-run measures what changed. The one caveat the standard does
+     ask for stays, once and plainly: "The rate does not measure visits or
+     sales." The ones it does not ask for went ("A citation says nothing
+     about a source's quality or accuracy", "Naming a brand is not an
+     endorsement").
+  7. **Fixed while reading:** "Read the answer →" on /learn (an appended
+     arrow, banned since 2026-11-30); "yourdomain.com" in the sample
+     report, which read as an unfilled template (now "Bluequarry Growth's
+     site"; a made-up domain could belong to someone real); /our-score's
+     "published and dated", which no date backs while `AUDIT_DATE` is null.
+  8. **A guard**: geo.spec.ts "no AI-writing tells ship in the visible copy"
+     scans every exported page's visible text for these patterns, the
+     engines' quoted answers exempt. Run against the copy as it was, it
+     failed on 16 pages, every page but /our-score and the 404. It bans
+     only what has no plain use in
+     our voice. "Rather than", triads and short lines are left to a reader,
+     since a regex cannot tell a contrast that carries data from one that
+     performs.
+
+  **Kept on purpose:** the hero, the section heads Josh chose, "Five
+  engines, five runs each", both pinned no-guarantee lines, the founders'
+  cards, the engines' quoted answers, and the visitor-voiced FAQ questions.
+  The articles keep their dates: `date` is also their `datePublished`, and
+  no fact in them changed.
+
+  **New copy for Josh's sign-off**, all of the above. Two changes go further
+  than wording and are his to reverse: /how-it-works' hero, "One system,
+  running on a schedule" (the Sable design, 2026-09-14), is now "Four
+  stages, repeated every month", which names what the console shows. The
+  home's close now uses the line every page closes on.
 
 **Security launch checklist (added 2026-07-25) — must clear before go-live:**
 

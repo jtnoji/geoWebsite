@@ -440,7 +440,7 @@ export default function Home() {
             <div className="reveal min-w-0">
               <h2 className={`${H2} max-w-[12ch]`}>Before you buy</h2>
               <p className={LEDE}>
-                {"Something else? Email "}
+                {"For anything else, email "}
                 <a
                   href={`mailto:${EMAIL}`}
                   className="border-b border-ink/30 font-semibold text-ink transition-colors hover:border-ink"
@@ -457,11 +457,7 @@ export default function Home() {
         </section>
 
         {/* ---- THE ASK, AGAIN ------------------------------------------------- */}
-        <Cta
-          heading={`${CLOSING.heading} ${CLOSING.headingAccent}`}
-          sub={CLOSING.body}
-          fineprint={CLOSING.fineprint}
-        />
+        <Cta heading={`${CLOSING.heading} ${CLOSING.headingAccent}`} />
       </div>
     </>
   );

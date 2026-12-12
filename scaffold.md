@@ -212,6 +212,11 @@ drift from visible text (the thing your own Cat 5 validator checks for).
 3. Parse every JSON-LD block → valid JSON, expected `@type` per the §3 table.
 4. Assert unique `<title>` + meta description per page; robots.txt and
    sitemap.xml exist and parse.
+5. Scan every exported page's visible text for the AI-writing tells (the
+   tells pass, 2026-12-10, website-plan §6): em dashes, `·`, the 2023 and
+   2026 tell words, self-vouching, stock phrases, question lead-ins, negation
+   triads and negative parallels, and an arrow at the end of a label. The
+   engines' quoted answers in lib/sample.ts are exempt.
 
 `funnel.spec.ts` — from every page: a visible link to the audit or a call
 (`AUDIT_HREF` / `CALL_HREF`, lib/site.ts) in ≤1 click (it was /free-check until

@@ -12,11 +12,15 @@ import { AUDIT_TITLE, CALL_LENGTH, PRICING } from "@/lib/site";
  * It asks for the audit, with a call as the alternative, through ActionPair,
  * so the funnel rule funnel.spec.ts enforces holds on every page that ends
  * with it.
+ *
+ * The line and the terms close nearly every page, so they are written once,
+ * here, in whole sentences: no "Not sure yet?" lead-in and no clipped "No
+ * retainer required." (website-plan §6, "The tells pass", 2026-12-10).
  */
 export default function Cta({
   heading = "Find out what AI tells your customers about you.",
-  sub = `The ${AUDIT_TITLE} ends with a walkthrough call. Not sure yet? Book a ${CALL_LENGTH} call first.`,
-  fineprint = `${PRICING.audit} one-time. No retainer required.`,
+  sub = `The ${AUDIT_TITLE} ends with a walkthrough call. If you're not sure it fits, book a ${CALL_LENGTH} call first.`,
+  fineprint = `${PRICING.audit} one-time, with no retainer.`,
 }: {
   heading?: string;
   sub?: string;

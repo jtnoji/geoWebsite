@@ -23,9 +23,10 @@ export default function HonestyBlock({ withLabel = true }: { withLabel?: boolean
           <em className="font-semibold not-italic text-ink">{parts.accent}</em>
           {parts.rest}
         </p>
+        {/* The chip alone: the line beside it, "Sampled rates with named
+            sources.", restated the paragraph above (2026-12-10). */}
         <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] font-medium text-ink-faint">
           <Chip tone="outline">No guarantees</Chip>
-          Sampled rates with named sources.
         </p>
       </div>
     </aside>

@@ -36,8 +36,10 @@ export const HOME_STATS: Stat[] = [
     // businesses in AI local packs vs 18,330 in traditional 3-packs across
     // 322 markets (~3× fewer). Follow-up: pin the exact article URL.
     value: "3× fewer",
-    text: "businesses appear in AI answers than in search results. The shortlist got smaller.",
-    bold: "The shortlist got smaller.",
+    /* It ended "The shortlist got smaller.", a punchline restating the
+       figure (website-plan §6, "The tells pass", 2026-12-10). */
+    text: "businesses appear in AI answers than in search results.",
+    bold: "in AI answers",
     source: "Sterling Sky / Places Scout, 322-market study",
     url: "https://www.sterlingsky.ca/",
     chart: { kind: "ratio", times: 3 },

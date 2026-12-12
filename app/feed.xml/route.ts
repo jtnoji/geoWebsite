@@ -59,7 +59,7 @@ export function GET() {
     "  <channel>",
     `    <title>${xmlEscape(BRAND)} · Learn</title>`,
     `    <link>${xmlEscape(`${DOMAIN}/learn/`)}</link>`,
-    "    <description>Plain answers about AI search: how engines pick which businesses to name, and how to measure it.</description>",
+    "    <description>Articles on how AI engines pick which businesses to name, and how to measure it.</description>",
     "    <language>en-us</language>",
     `    <atom:link href="${xmlEscape(`${DOMAIN}/feed.xml`)}" rel="self" type="application/rss+xml" />`,
     items,

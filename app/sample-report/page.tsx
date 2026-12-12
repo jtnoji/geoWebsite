@@ -12,7 +12,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: "Sample AI Visibility Report",
   description:
-    "Walk the whole report: mention rate by engine, share of model, the buying-journey split, cited sources, fact-sheet contradictions and verbatim answers.",
+    "Every page of an example report: mention rate by engine, share of model, results by question type, cited sources, fact-sheet contradictions and answers.",
   path: "/sample-report/",
 });
 
@@ -70,16 +70,16 @@ export default function SampleReport() {
           </h1>
         </div>
         <p className="max-w-[54ch] text-[16px] leading-[1.7] text-ink-soft">
-          {`Every section, built from the same query set we would run for you. The
-          figures below are one illustrative cycle for ${SAMPLE_CLIENT}, a
-          fictional client.`}
+          {`Each section is built the way yours would be, from your own question
+          set. The figures below are one illustrative cycle for ${SAMPLE_CLIENT},
+          a fictional client.`}
         </p>
       </section>
 
       <ReportTour steps={REPORT_STEPS} />
 
       <Cta
-        heading="Want yours?"
+        heading="Get this report for your business."
         sub={`The audit runs your customers' questions on the same ${SAMPLE_CYCLE.engines} engines, ${SAMPLE_CYCLE.runs} times each. It ends with a ranked fix list and a walkthrough call.`}
       />
     </>

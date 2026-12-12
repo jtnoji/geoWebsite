@@ -74,7 +74,7 @@ function Aside({ intent }: { intent: Intent }) {
   if (intent === "call" && CAL_LINK) {
     return (
       <p className={line}>
-        No time that suits you? Email{" "}
+        If no time suits you, email{" "}
         <a href={`mailto:${EMAIL}`} className={LINK_CLASS}>
           {EMAIL}
         </a>{" "}
@@ -85,9 +85,9 @@ function Aside({ intent }: { intent: Intent }) {
   if (intent === "audit") {
     return (
       <p className={line}>
-        Want to see it first?{" "}
+        To see one first,{" "}
         <Link href="/sample-report/" className={LINK_CLASS}>
-          Read the sample report
+          read the sample report
         </Link>
         .
       </p>
@@ -225,9 +225,9 @@ export default function Contact() {
           ))}
         </ol>
         <p className="mt-8 max-w-[52ch] text-sm leading-6 text-ink-soft">
-          Prefer a first look before you buy?{" "}
+          For a first look at no cost,{" "}
           <Link href="/free-check/" className={LINK_CLASS}>
-            {`Run the ${OFFER}`}
+            {`run the ${OFFER}`}
           </Link>
           .
         </p>

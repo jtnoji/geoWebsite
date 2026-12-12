@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { AI_USER_AGENTS, PAGES, SITE_WIDE_SCHEMA } from "./pages";
 import { AI_BOT_TOKENS } from "../lib/crawlers";
 import { ORG_ID, SERVICE_ID, SITE_ID } from "../lib/schema";
+import { SAMPLE_ANSWER, SAMPLE_EXCERPTS } from "../lib/sample";
 import { AUDIT_HREF, BRAND, DOMAIN } from "../lib/site";
 
 /**
@@ -366,6 +367,78 @@ test("no founder's name ships anywhere in the export", () => {
   for (const file of files) {
     const hit = readFileSync(file, "utf8").match(NAMES);
     expect(hit?.[0], `"${hit?.[0]}" ships in ${file.slice(file.indexOf("out"))}`).toBeUndefined();
+  }
+});
+
+/**
+ * The tells pass (2026-12-10, website-plan §6). By late 2026 the "delve" and
+ * em-dash tells were widely known and the models had moved on to others, and
+ * the site carried the newer set: self-vouching ("honest measurement",
+ * "answered directly"), stock phrases ("where you stand", "a coin flip"),
+ * question lead-ins on calls to action ("Want to talk first?"), negation
+ * triads ("No marketing list, no cookies, nothing sold."), the 2026 words
+ * ("genuinely", "plenty of", "prioritized") and the fillers CLAUDE.md already
+ * bans. Each pattern below has no plain use in our voice, so any match is a
+ * regression. Judgment calls stay with a reader: "rather than", triads and
+ * short closing lines are not banned here, because a regex cannot tell a
+ * contrast that carries data from one that performs.
+ *
+ * Reads the visible text of every exported page: the body, with scripts,
+ * styles and tags stripped. The engines' answers in lib/sample.ts are their
+ * voice and exempt (CLAUDE.md, the principles), so their text is removed
+ * before the scan.
+ */
+test("no AI-writing tells ship in the visible copy", () => {
+  const TELLS: [RegExp, string][] = [
+    [/—/, "an em dash (the voice rules)"],
+    [/·/, "a middle dot in visible copy (title separators only)"],
+    [
+      /\b(delve|tapestry|testament|seamless(ly)?|robust|leverag\w*|unlock\w*|elevat\w*|empower\w*|supercharg\w*|game-?chang\w*|cutting-edge|ever-evolving|fast-paced|in today'?s)\b/i,
+      "2023-era AI vocabulary",
+    ],
+    [
+      /\b(actually|exactly|genuinely|honest(ly)?|truly|simply|plenty of|roughly|prioriti[sz]\w*|journey)\b/i,
+      "a filler or a 2026 tell word",
+    ],
+    [/\bhere'?s (what|how|why|the)\b/i, "\"Here's what...\""],
+    [/\b(where you stand|coin flip|apples to apples|fine print, up front|bring your questions|no deck)\b/i, "a stock phrase"],
+    [
+      /\b(answered directly|plain (language|answers|english)|held back|stand behind|flatter or alarm|argued with|no fluff|no jargon)\b/i,
+      "a line vouching for its own honesty or plainness",
+    ],
+    [
+      /\b(want (to|us|yours)|prefer a|not sure yet|something else|already sure|not ready to|ready to)\b[^.?!]*\?/i,
+      "a question as a call-to-action lead-in",
+    ],
+    [/\bno [a-z ]+, no [a-z ]+, (and )?(nothing|no) [a-z]+/i, "a negation triad"],
+    [/\b(not (just|only|merely)|isn'?t just|no longer [^.]*\. it'?s)\b/i, "a negative parallel"],
+  ];
+  const exempt = [SAMPLE_ANSWER.text, ...SAMPLE_EXCERPTS.map((e) => e.text)].map((t) =>
+    t.replace(/\s+/g, " ")
+  );
+  const out = join(__dirname, "..", "out");
+  const pages = (readdirSync(out, { recursive: true, withFileTypes: true }) as import("node:fs").Dirent[])
+    .filter((d) => d.isFile() && d.name.endsWith(".html"))
+    .map((d) => join(d.parentPath, d.name));
+  expect(pages.length, "expected a built export in out/").toBeGreaterThan(15);
+  for (const file of pages) {
+    const html = readFileSync(file, "utf8");
+    const body = html.slice(html.indexOf("<body"));
+    const where = file.slice(file.indexOf("out"));
+    // An arrow appended to a label is a design tell (CLAUDE.md, the principles).
+    expect(body, `${where}: a label ends in an arrow`).not.toMatch(/→\s*<\//);
+    let text = decodeEntities(
+      body
+        .replace(/<(script|style|template)\b[\s\S]*?<\/\1>/g, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&rsquo;|&#x2019;/g, "’")
+    ).replace(/\s+/g, " ");
+    for (const words of exempt) text = text.split(words).join(" ");
+    for (const [pattern, what] of TELLS) {
+      const hit = text.match(pattern);
+      const around = hit ? text.slice(Math.max(0, hit.index! - 60), hit.index! + 80) : "";
+      expect(hit?.[0], `${where}: ${what}: "…${around}…"`).toBeUndefined();
+    }
   }
 });
 

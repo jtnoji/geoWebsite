@@ -259,12 +259,18 @@ export const ALL_PAGES = [
  * Split into parts so HonestyBlock can render the pull-quote pattern (bold
  * ink opener, one accent phrase) without the visible text ever differing
  * from `body` — which is the exact concatenation of the parts.
+ *
+ * Rewritten 2026-12-10 (website-plan §6, "The tells pass"). It said "What we
+ * deliver is the work, and honest measurement of what it changed: where you
+ * stand ..." and closed "because that's the only claim we can stand behind":
+ * a pseudo-cleft, a colon reveal and two lines vouching for our own honesty.
+ * It now says what the report holds, with a count as the example.
  */
 const HONESTY_PARTS = {
   opener: "Nobody controls what ChatGPT says",
   mid: ". Anyone who guarantees you a #1 spot in AI answers is selling something they can't deliver. ",
-  accent: "What we deliver is the work, and honest measurement of what it changed",
-  rest: ": where you stand, which fixes the evidence supports, and what moved after we made them. Our reports show sampled rates, because that's the only claim we can stand behind.",
+  accent: "We report what the runs show, before and after the fixes",
+  rest: ". Every rate comes with its count, such as 3 of 5 runs.",
 } as const;
 
 export const HONESTY_COPY = {

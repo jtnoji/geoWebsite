@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     template: `%s · ${BRAND}`,
   },
   description:
-    "Do the AI engines name your business? We measure ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews: sampled rates, named competitors, sources.",
+    `${BRAND} measures how often ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews name your business, who they name instead, and what they cite.`,
   openGraph: {
     siteName: BRAND,
     type: "website",

@@ -230,11 +230,13 @@ export default function FreeCheckForm() {
         {status === "submitting" ? "Submitting…" : `Run my ${OFFER}`}
       </button>
 
-      {/* Notice at the point of collection. Kept to one sentence so it informs
-          without reading as a legal wall; /privacy carries the detail. */}
+      {/* Notice at the point of collection. Kept short so it informs without
+          reading as a legal wall; /privacy carries the detail. Whole
+          sentences since 2026-12-10: it closed on "No marketing list, no
+          cookies, nothing sold.", a negation triad. */}
       <p className="text-xs leading-5 text-ink-faint">
-        We use these details only to run your check and email the report. No
-        marketing list, no cookies, nothing sold.{" "}
+        We use these details only to run your check and email the report. We
+        don&rsquo;t sell them or add you to a marketing list.{" "}
         <Link href="/privacy/" className="font-semibold text-ink-soft hover:text-accent">
           How we handle your data
         </Link>

@@ -90,9 +90,11 @@ export const REPORT_STEPS: readonly TourStep[] = [
   {
     id: "visibility",
     title: "How often you come up",
-    body: "The headline rate, and the same rate split by engine. It counts answers. People, searches and traffic are outside it.",
+    body: "The headline rate, and the same rate split by engine.",
+    /* The reporting standard's one caveat here (1.8 §2.4: no causal claim),
+       said once and plainly. */
     aside:
-      "A rise means the engines named you more often than last cycle. It does not claim that caused visits or sales.",
+      "A rise means the engines named you more often than last cycle. The rate does not measure visits or sales.",
     label: "Section 1",
     heading: "AI visibility",
     lede: `${SAMPLE_CLIENT} was named in ${n(SAMPLE_CYCLE.named)} of the ${n(SAMPLE_CYCLE.answers)} answers this cycle, a mention rate of ${RATE}%. ${engineProse(MOST)} named it most often and ${engineProse(LEAST)} least.`,
@@ -100,8 +102,8 @@ export const REPORT_STEPS: readonly TourStep[] = [
   },
   {
     id: "share",
-    title: "Your share of the conversation",
-    body: "Of every brand mention in your category, how many were you. Visibility measures whether you appear. Share measures how crowded the answers are.",
+    title: "Your share of the mentions",
+    body: "Of all the brand mentions in the answers, the share that named you. Visibility says whether you appear, while share shows how crowded the answers are.",
     aside:
       "The two can move in opposite directions: an engine that goes from naming three businesses to six leaves your presence intact and your share smaller.",
     label: "Section 2",
@@ -111,10 +113,11 @@ export const REPORT_STEPS: readonly TourStep[] = [
   },
   {
     id: "journey",
-    title: "Where in the buying journey you appear",
-    body: "The same answers, tagged by what the buyer was doing. This is usually the section that changes what a business does next.",
-    aside:
-      "A single blended number hides this: a business can look moderately present everywhere when it is near-universal at one end of the journey and absent at the other.",
+    title: "Results by type of question",
+    body: "The same answers, grouped by what the buyer was asking.",
+    /* The figures, where it said "near-universal at one end of the journey
+       and absent at the other" (2026-12-10, "The tells pass"). */
+    aside: `One blended rate hides this split. The overall ${RATE}% sits between ${typeRate("Brand")}% on brand questions and ${typeRate("Problem-aware")}% on problem-aware ones.`,
     label: "Section 3",
     heading: "Visibility by question type",
     lede: `The rate depends on what the buyer asks. ${SAMPLE_CLIENT} is named in ${typeRate("Brand")}% of answers to brand questions and ${typeRate("Problem-aware")}% of answers to problem-aware questions.`,
@@ -123,9 +126,9 @@ export const REPORT_STEPS: readonly TourStep[] = [
   {
     id: "engines",
     title: "Which engines name which brands",
-    body: "Every tracked brand against every engine, on identical questions. When engines disagree, they are reading different sources.",
+    body: "Every tracked brand against every engine, on identical questions.",
     aside:
-      "Competitors are measured by the same method in the same cycle, so the columns are directly comparable. Naming a brand is not an endorsement by the engine or by us.",
+      "Competitors are measured by the same method in the same cycle, so the columns compare directly.",
     label: "Section 4",
     heading: "Brands by engine",
     lede: `${TOP_SHARE.name} is named more often than ${SAMPLE_CLIENT} on ${AHEAD_EVERYWHERE ? `all ${SAMPLE_CYCLE.engines} engines` : "most engines"}. The widest gap is on ${engineProse(WIDEST.engine)}: ${WIDEST.rival} mentions to ${WIDEST.you}.`,
@@ -134,9 +137,10 @@ export const REPORT_STEPS: readonly TourStep[] = [
   {
     id: "sources",
     title: "Where the engines got their information",
-    body: "The domains cited across the cycle, and how much of it was your own site. For most businesses the answer is: almost none of it.",
-    aside:
-      "This reports which sources were cited and how often. A citation says nothing about a source's quality or accuracy.",
+    /* No second note: it said "A citation says nothing about a source's
+       quality or accuracy.", a caveat the reporting standard does not ask
+       for (2026-12-10, "The tells pass"). */
+    body: "The domains cited across the cycle, and your own site's share of the citations.",
     label: "Section 5",
     heading: "Cited sources",
     lede: `The engines cited ${SAMPLE_CITATIONS.domains} domains ${n(SAMPLE_CITATIONS.total)} times. Editorial and directory sites carry ${shareOf("Editorial", "Directory")}% of all citations, and ${SAMPLE_CLIENT}'s own site carries ${pct(OWNED.citations, SAMPLE_CITATIONS.total)}%.`,
@@ -158,7 +162,7 @@ export const REPORT_STEPS: readonly TourStep[] = [
     title: "What the engines said",
     body: "Verbatim excerpts, chosen by a fixed rule so the examples stay comparable from cycle to cycle. Every answer is in the export.",
     aside:
-      "The rule is printed in the appendix: earliest mention, latest mention, first answer naming nobody. Nothing here was picked to flatter or alarm.",
+      "The rule is printed in the appendix: earliest mention, latest mention, first answer naming nobody.",
     label: "Section 7",
     heading: "Verbatim excerpts",
     lede: "Three answers from the cycle, selected by the rule in Appendix B and quoted as the engines wrote them.",
@@ -169,7 +173,7 @@ export const REPORT_STEPS: readonly TourStep[] = [
     title: "What blocks retrieval on your own site",
     body: "The audit adds the part you control: whether the engines can reach your pages, read them without JavaScript, and find you on the sources they cite.",
     aside:
-      "A crawler blocked at the firewall caps every number above it, which is why this is checked first and fixed first.",
+      "A crawler blocked at the firewall caps every number above it, so it is the first thing to fix.",
     label: "Section 8",
     heading: "Retrieval checks",
     lede: "Whether the engines can reach and read the site, and whether the business appears on the sources they cite. One check fails: the firewall serves GPTBot and PerplexityBot a challenge page.",
@@ -178,7 +182,7 @@ export const REPORT_STEPS: readonly TourStep[] = [
   {
     id: "ledger",
     title: "The citation ledger",
-    body: "Every domain the engines cited, ranked, with the answer each citation came from in the export. So you can check any claim about sources yourself.",
+    body: "Every domain the engines cited, ranked. The export ties each citation to the answer it came from, so any claim about sources can be checked.",
     aside: `A domain's share is its citations out of all ${n(SAMPLE_CITATIONS.total)} the engines made this cycle.`,
     label: "Appendix A",
     heading: "Citation ledger",
@@ -188,7 +192,7 @@ export const REPORT_STEPS: readonly TourStep[] = [
   {
     id: "method",
     title: "How this was measured",
-    body: "The window, the geography, the question set, and what each term means. The appendix exists so the rest of the report can be argued with.",
+    body: "The window, the geography, the question set, and what each term means.",
     aside:
       "These systems are non-deterministic, so the same question can return a different answer tomorrow. That is why every question runs five times and every figure counts the answers read.",
     label: "Appendix B",
@@ -198,8 +202,8 @@ export const REPORT_STEPS: readonly TourStep[] = [
   },
   {
     id: "fix-list",
-    title: "The prioritized fix list",
-    body: "The full audit closes with fixes ordered by what moves AI answers. Each one ties back to a finding in the data.",
+    title: "The ranked fix list",
+    body: "The full audit closes with its fixes in order, and the walkthrough call goes through them one by one.",
     aside: "Each fix says where the work happens: on your site, off it, or in your content.",
     label: "Recommendations",
     heading: "Fix list",

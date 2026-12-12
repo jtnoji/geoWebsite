@@ -232,22 +232,22 @@ export type Deliverable = {
  */
 export const DELIVERABLES = {
   heading: "What our audit tells you",
-  body: "Built from the questions your customers ask. Every number is a rate from repeated runs, with the count beside it.",
+  body: "The audit starts from the questions your customers ask. Every number is a rate from repeated runs, with the count beside it.",
   link: { href: "/sample-report/", label: "Read a full sample report" },
   items: [
     {
       title: "How often each engine names you",
-      body: "Every question runs five times on each of the five engines. You get a rate per engine, and the count behind it.",
+      body: "Each of the five engines gets its own mention rate, from five runs of every question.",
       page: "visibility",
     },
     {
       title: "Who gets named instead",
-      body: "The competitors the engines pick in your place, and their share of every answer.",
+      body: "The competitors the engines name in your place, and each one's share of the mentions.",
       page: "share",
     },
     {
       title: "What the engines said, word for word",
-      body: "Verbatim answers, picked by a fixed rule. You read what your customers read.",
+      body: "Verbatim answers, picked by a fixed rule and quoted with the question each one answered.",
       page: "excerpts",
     },
     {
@@ -262,14 +262,15 @@ export const DELIVERABLES = {
     },
     {
       title: "Whether AI crawlers can read your site",
-      body: "Robots rules, firewall challenges, pages that need JavaScript, and structured data. Checked the way the engines fetch.",
+      body: "We fetch your pages as each engine's crawler does, and check robots rules, firewall challenges, pages that need JavaScript, and structured data.",
       page: "retrieval",
     },
   ] satisfies Deliverable[],
-  /* The page the report ends on, the tour's last tab. */
+  /* The page the report ends on, the tour's last tab. That you keep the
+     report is said once, by the pricing (PRICE.body). */
   payoff: {
     title: "A ranked fix list, walked through on a call",
-    body: "Each fix comes with the evidence behind it and where it lives: your site, your content, or off site. You keep the report and the list either way.",
+    body: "Each fix comes with the evidence behind it and where it lives: your site, your content, or off site.",
     page: "fix-list",
   } satisfies Deliverable,
 } as const;
@@ -309,7 +310,7 @@ export const STEPS = {
     {
       no: "04",
       name: "Walk through it",
-      body: "We take you through the report on a call and hand over the ranked fix list. Want us to do the fixes? We can.",
+      body: "We take you through the report on a call and hand over the ranked fix list. We can also make the fixes for you, on an Ongoing GEO plan.",
     },
   ],
 } as const;
@@ -327,7 +328,7 @@ export const PRICE = {
     badge: "Start here",
     unit: "one-time",
     description:
-      "Your customers' questions, run across five AI engines, graded, and turned into a ranked fix list.",
+      "We run your customers' questions on five AI engines and turn the graded answers into a ranked fix list.",
     includes: [
       "Your full question set, five runs on each engine",
       "Mention rate and share of voice per engine",
@@ -349,20 +350,24 @@ export const PRICE = {
   /* The no-rankings line belongs beside the price, where the buying decision
      is made. */
   honesty: "Every number we report is a sampled rate. No plan, at any price, promises rankings.",
+  /* A plain line, never "Not ready to buy?": a question as a lead-in is the
+     stock CTA shape (website-plan §6, "The tells pass"). */
   fallback: {
-    lead: "Not ready to buy?",
-    link: `Start with the ${OFFER}`,
+    lead: "Or start smaller, with the",
+    link: OFFER,
   },
 } as const;
 
 /* The founders' section left the home 2026-11-30 (Josh: "remove the existing
    founders / people section"). The founders stay on /about (FounderCards). */
 
+/* The close's line and terms are Cta's own, the ones every page ends on.
+   Its line was "One audit, five engines, and a fix list you keep.", a triad
+   that said "keep" a third time on the page (website-plan §6, "The tells
+   pass", 2026-12-10). */
 export const CLOSING = {
   heading: "See what AI tells your customers",
   headingAccent: "about you.",
-  body: `One audit, five engines, and a fix list you keep. ${PRICING.audit}, one-time.`,
-  fineprint: "Walkthrough call included. No retainer.",
 } as const;
 
 /**
@@ -377,17 +382,17 @@ export const HOME_FAQS: Faq[] = [
   {
     question: "Can you guarantee ChatGPT will recommend me?",
     answer:
-      "No, and neither can anyone else. Nobody controls what these systems say. We measure where you stand, identify the gaps that have evidence behind them, and re-measure so you can see whether the work changed anything.",
+      "No, and neither can anyone else. Nobody controls what these systems say. We measure how often each engine names you and find the gaps the evidence points to, then measure again after the fixes.",
   },
   {
     question: "How is this different from an SEO audit?",
     answer:
-      "An SEO audit tells you about rankings on a results page. This measures whether you are named inside a generated answer. That draws on a different set of sources, uses different crawlers, and can go wrong while your rankings stay excellent.",
+      "An SEO audit tells you about rankings on a results page. This audit measures whether you are named inside an AI's answer, which draws on different sources and different crawlers. A business can rank well in search and still be missing from those answers.",
   },
   {
     question: "Why run the same question five times?",
     answer:
-      "Because these systems are non-deterministic. Ask the same question twice and you can get two different shortlists. One run is a coin flip. A rate across five runs on each engine is a measurement you can compare against next month.",
+      "Because these systems are non-deterministic: ask the same question twice and you can get two different shortlists. A rate across five runs on each engine is a number you can compare with next month's.",
   },
   {
     question: "How long until anything changes?",
@@ -395,9 +400,9 @@ export const HOME_FAQS: Faq[] = [
       "Crawler and accuracy fixes can show up in a re-measure within a few weeks, because they remove a hard blocker. Presence gaps that depend on off-site sources take longer, typically six to sixteen weeks, and sometimes not at all.",
   },
   {
-    question: "Is the free check a real report or a teaser?",
+    question: "Is the free check a full report?",
     answer:
-      "It is a real, shortened report: verbatim answers, mention rates per engine, the competitors named in your place, the sources cited, and the crawler-access findings. It runs fewer questions, and nothing in it is held back.",
+      "It is a shorter report that runs fewer questions. It has the verbatim answers, mention rates per engine, the competitors named in your place, the sources cited, and the crawler-access findings.",
   },
   {
     question: "What do you need from me to start?",
@@ -443,12 +448,12 @@ export const AUDIT_FAQS: Faq[] = [
   },
   {
     question: "Should I book a call first?",
-    answer: `If you're not sure the audit fits, yes. It's a ${CALL_LENGTH} call with a founder, and there is no deck. If you already want your numbers, buy the audit and skip it.`,
+    answer: `If you're not sure the audit fits, yes. It's a ${CALL_LENGTH} call with a founder about your business. If you already want your numbers, buy the audit and skip the call.`,
   },
   {
     question: "Do you do the fixes too?",
     answer:
-      "Yes, if you want us to. Ongoing GEO is the fix list worked for you, on your site and off it, with the audit re-run so you can see what changed. We scope it on your walkthrough call.",
+      "Yes, if you want us to. On an Ongoing GEO plan we work the fix list on your site and off it, then re-run the audit to measure what changed. We pick the plan with you on your walkthrough call.",
   },
   shared("How long until anything changes?"),
   shared("Why run the same question five times?"),

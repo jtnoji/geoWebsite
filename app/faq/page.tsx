@@ -12,7 +12,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: "FAQ: how AI visibility measurement works",
   description:
-    "The questions we get about AI visibility measurement, answered directly, including why nobody can promise an AI ranking.",
+    "The questions we get about AI visibility measurement, including why nobody can promise an AI ranking.",
   path: "/faq/",
 });
 
@@ -41,13 +41,16 @@ export default function FaqPage() {
             <div className="min-w-0">
               <Eyebrow>FAQ</Eyebrow>
               <h1 className={`display ${EYEBROW_GAP} max-w-[18ch] text-[clamp(34px,4.06vw,52px)] leading-[1.05] text-ink text-pretty`}>
-                The questions we get, answered directly.
+                The questions we get about AI visibility
               </h1>
             </div>
+            {/* The head said "answered directly" and this line "Including the
+                ones with answers you may not want.": two lines vouching for
+                the answers (2026-12-10, "The tells pass"). */}
             <p
               className="max-w-[52ch] text-[16px] leading-[1.7] text-ink-soft"
             >
-              Including the ones with answers you may not want.
+              Including whether anyone can guarantee you a place in AI answers.
             </p>
           </div>
 

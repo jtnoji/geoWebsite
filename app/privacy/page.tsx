@@ -10,7 +10,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: "Privacy: what we collect and why",
   description:
-    "What the free check and the contact form collect, who stores it, and how to have it deleted. No cookies, no trackers, nothing sold.",
+    "What the free check and the contact form collect, who stores it, and how to have it deleted. The site sets no cookies.",
   path: "/privacy/",
 });
 
@@ -72,12 +72,12 @@ const POLICY: Faq[] = [
   {
     question: "What does the free check collect?",
     answer:
-      "Five things you type: your business name, your website, your city or service area, a short description of what you do, and your email address. Nothing else is required.",
+      "Your business name, your website, your city or service area, a short description of what you do, and your email address. Nothing else is required.",
   },
   {
     question: "What does the contact form collect?",
     answer:
-      "Three things you type, and a note if you add one: your business name, your website and your email address. We also store which option you picked.",
+      "Your business name, your website and your email address, and a note if you add one. We also store which option you picked.",
   },
   ...(AUDIT_CHECKOUT_URL
     ? [
@@ -100,7 +100,7 @@ const POLICY: Faq[] = [
   {
     question: "Is anything collected that I did not type?",
     answer:
-      "Two things, both about how you arrived. If you followed a link with a campaign code in it, we store that code. We also store the address of the page that referred you, which your browser sends to every site you visit.",
+      "Yes, two things about how you arrived. If you followed a link with a campaign code in it, we store that code. We also store the address of the page that referred you, which your browser sends to every site you visit.",
   },
   {
     question: "What about the phone number you ask for afterwards?",
@@ -174,9 +174,8 @@ export default function Privacy() {
           <p className="max-w-[60ch] text-[16px] leading-[1.7] text-ink-soft">
             {BRAND} runs AI visibility checks from {NAP.city}, {NAP.region}. The
             only personal information we hold is what you send through the free
-            check or the contact form. This page says exactly what that is, in
-            the same plain
-            language as the rest of the site.
+            check or the contact form. This page lists what that is, who stores
+            it, and how to have it deleted.
           </p>
           <p className="mt-3 text-sm text-ink-faint">In effect since {EFFECTIVE}</p>
         </div>

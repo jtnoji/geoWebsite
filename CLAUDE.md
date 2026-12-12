@@ -160,7 +160,8 @@ visual.spec.ts, security.spec.ts, motion.spec.ts) · `public/`.
   2026-11-30 audit, "Design system"). En dashes stay for ranges ("1–2 business days",
   "Cat 1–6"). Two clauses per sentence max; prefer two sentences to one long
   one. No filler intensifiers ("actually", "exactly") or "real X, real Y, real
-  Z" triads. `npm run build && grep -r "—" out/` must return nothing.
+  Z" triads. `npm run build && grep -r "—" out/` must return nothing
+  (geo.spec.ts checks every page's visible text for it since 2026-12-10).
 - **Every stat lives in `lib/stats.ts`** with text + source + URL. No unsourced
   numbers anywhere on the site.
 - **The conversion buttons are links, never islands.** "Get your audit" and
@@ -561,6 +562,28 @@ look". It matched them almost item for item, and nothing on it was real. So:
   your place"), and the quoted engine answers in lib/sample.ts are the
   engines' voice, so they are exempt. The voice rules in "Hard invariants"
   hold as well.
+- **Copy: none of the late-2026 tells either** (the tells pass, 2026-12-10,
+  website-plan §6; Josh: "Research telltale ai generated / vibecoded text
+  patterns and fix"). Em dashes and "delve" stopped marking AI text, and
+  plain short sentences are the models' own default now. What marks it:
+  - self-vouching ("honest measurement", "answered directly", "nothing held
+    back")
+  - a punchline that restates the point ("The shortlist got smaller.")
+  - a question as a lead-in ("Want to talk first?", "Not ready to buy?")
+  - "No X." fragments and negation triads ("No marketing list, no cookies,
+    nothing sold.")
+  - colon reveals, pseudo-clefts ("What we deliver is...") and count
+    openers ("Three things.")
+  - stock phrases ("where you stand", "a coin flip", "Bring your questions")
+  - the 2026 words (genuinely, honestly, plenty of, roughly, prioritized,
+    "matters" as a flag)
+  - a caveat on every claim. Keep only the ones the reporting standard
+    asks for, said once.
+
+  Specifics read as human: a count, a name, a figure. The visitor's own
+  questions in an FAQ are fine. geo.spec.ts "no AI-writing tells ship in
+  the visible copy" catches the ones a regex can. The rest needs a
+  read-through.
 
 **Imitate the design, never the brand.** No copy, name, marks, photographs
 or logos from the reference, and nothing that could read as its brand. Where

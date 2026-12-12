@@ -9,7 +9,7 @@ import { BRAND } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Learn: plain answers about AI search",
+  title: "Learn: short articles on AI search",
   description:
     "What GEO is, why ChatGPT doesn't mention your business, which sources AI engines cite, and what changed since traditional SEO.",
   path: "/learn/",
@@ -49,8 +49,8 @@ export default function Learn() {
           <p
             className="max-w-[52ch] text-[16px] leading-[1.7] text-ink-soft"
           >
-            Plain answers to the questions business owners ask about AI search.
-            Each article opens with the answer.
+            Short articles on the questions business owners ask about AI
+            search. Each one opens with the answer.
           </p>
         </div>
 
@@ -68,7 +68,7 @@ export default function Learn() {
                   {article.description}
                 </p>
                 <span className="mt-3 inline-block text-[15px] font-medium text-ink transition-colors group-hover:text-accent">
-                  Read the answer →
+                  Read the answer
                 </span>
               </Link>
             </li>

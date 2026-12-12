@@ -68,7 +68,7 @@ function StartArt() {
   return (
     <span className="flex flex-col gap-5">
       <Choice on title={AUDIT_TITLE} sub={HERO.terms} />
-      <Choice title={`A ${CALL_LENGTH} call first`} sub="With a founder. No deck." />
+      <Choice title={`A ${CALL_LENGTH} call first`} sub="A founder answers your questions" />
     </span>
   );
 }

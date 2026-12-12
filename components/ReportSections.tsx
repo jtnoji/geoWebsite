@@ -118,7 +118,7 @@ export function CoverBody() {
           <strong className="font-semibold">
             {`${n(SAMPLE_CYCLE.named)} of ${n(SAMPLE_CYCLE.answers)} answers`}
           </strong>
-          {`. It holds ${pct(SAMPLE_CYCLE.named, SAMPLE_CYCLE.mentions)}% of every brand mention in its category, and ${SAMPLE_FACT_FINDINGS.length} statements contradict its fact sheet, ${URGENT} of them urgent.`}
+          {`. It holds ${pct(SAMPLE_CYCLE.named, SAMPLE_CYCLE.mentions)}% of all brand mentions in its category, and ${SAMPLE_FACT_FINDINGS.length} statements contradict its fact sheet, ${URGENT} of them urgent.`}
         </p>
       </div>
     </div>
@@ -469,7 +469,7 @@ export function CitationsBody() {
         </ul>
         {owned && (
           <FigureNote>
-            {`${SAMPLE_CLIENT}'s own site, ${owned.domain}, was cited ${owned.citations} times: ${pct(owned.citations, SAMPLE_CITATIONS.total)}% of all citations.`}
+            {`${SAMPLE_CLIENT}'s own site was cited ${owned.citations} times, ${pct(owned.citations, SAMPLE_CITATIONS.total)}% of all citations.`}
           </FigureNote>
         )}
       </figure>

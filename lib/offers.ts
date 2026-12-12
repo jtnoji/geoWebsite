@@ -47,9 +47,9 @@ export const SERVICE_TIERS: readonly ServiceTier[] = [
   {
     name: OFFER_TITLE,
     price: "$0",
-    priceNote: "No card, no call required",
+    priceNote: "Emailed to you, no card needed",
     description:
-      "The short report: where you stand on all five engines, and who is named in your place.",
+      "A shorter report: how often each of the five engines names you, and who is named in your place.",
     includes: [
       "Mention rate across five engines",
       "The competitors named in your place",
@@ -62,13 +62,16 @@ export const SERVICE_TIERS: readonly ServiceTier[] = [
     name: AUDIT_TITLE,
     price: `${PRICING.audit} one-time`,
     priceNote: "Report and a walkthrough call",
+    /* The description said the list below over again as a noun pile, and
+       "Prioritized roadmap" is the site's one "prioritized": everywhere else
+       it is the ranked fix list (2026-12-10, "The tells pass"). */
     description:
-      "Full query set across all engines, sampled runs, judged answers, accuracy findings, and a site and off-site audit.",
+      "Your full question set, run five times on every engine, with each answer graded against your facts.",
     includes: [
       "Full query set, sampled and judged",
       "Accuracy checked against your facts",
       "Site and off-site audit",
-      "Prioritized roadmap and a walkthrough call",
+      "Ranked fix list and a walkthrough call",
     ],
     cta: { label: AUDIT_CTA, href: AUDIT_HREF },
     featured: true,

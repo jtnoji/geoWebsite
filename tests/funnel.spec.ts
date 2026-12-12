@@ -117,7 +117,7 @@ const field = (page: Page, intent: string, name: string) => page.locator(`#${int
 
 /**
  * The audit's request form. Until a checkout exists it is the way to buy and
- * stands open; after, it waits under "Need an invoice instead?" (2026-12-10).
+ * stands open; after, it waits under "Pay by invoice instead" (2026-12-10).
  */
 async function openAuditForm(page: Page) {
   if (AUDIT_CHECKOUT_URL) await page.locator(".invoice > summary").click();
@@ -275,7 +275,7 @@ test("the audit's tab is an order summary that can switch to a call", async ({ p
   if (AUDIT_CHECKOUT_URL) {
     await expect(panel.locator("a[data-checkout]")).toHaveAttribute("href", AUDIT_CHECKOUT_URL);
   }
-  // "Talk to us first", or "Want to talk first? Book a call" before a checkout.
+  // "Talk to us first", or "To talk it through first, book a call" before a checkout.
   await panel.locator('a[href="#call"]').first().click();
   await expect(choice(page, "call")).toBeChecked();
 });
@@ -309,7 +309,7 @@ test("a booking turns the call's panel into what to do before it", async ({ page
 test("the paid page says what happens next, and stays out of search", async ({ page, request }) => {
   const res = await page.goto(AUDIT_PAID_PATH);
   expect(res?.status()).toBe(200);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Here's what happens next");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What happens next");
   for (const step of ["Paid", "Approve the facts", "We run it", "Walk through it"]) {
     await expect(page.locator("ol")).toContainText(step);
   }
